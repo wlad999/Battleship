@@ -82,6 +82,16 @@ export async function initSoundsAsync() {
         },
         { once: true },
       );
+
+      // a broken file must not block the other sounds
+      audio.addEventListener(
+        'error',
+        () => {
+          console.warn(`Sound failed to load: ${path}`);
+          resolve();
+        },
+        { once: true },
+      );
     });
   });
 
