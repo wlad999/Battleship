@@ -29,8 +29,7 @@ function Ship({ ship, item, isPlayer, showShips }) {
         className={cls(styles.img, {
           [styles.vertical]: !isHorizontal,
           [styles.targeted]:
-            (item.targeted && isPlayer && !item.destroyed) ||
-            (isDestroyed && !isPlayer),
+            (item.targeted && isPlayer) || (isDestroyed && !isPlayer),
         })}
         fill
         priority={isPlayer}
