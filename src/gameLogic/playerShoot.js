@@ -1,7 +1,7 @@
 import { playSound } from '@/audio/soundManager.js';
 import { ENEMY } from '@/constants';
 
-import { getFieldWithTargetedCell, isShipDestroyed } from './shotProcessor.js';
+import { getFieldWithTargetedCell, updateShipStatus } from './shotProcessor.js';
 
 function playerShoot(gameState, idx) {
   playSound('shot');
@@ -10,18 +10,11 @@ function playerShoot(gameState, idx) {
   } = gameState;
   const updatedBattleField = getFieldWithTargetedCell(battleField, idx);
   const shipId = updatedBattleField[idx].shipId;
-  const updatedShipsStatus = { ...shipsStatus };
+  const updatedShipsStatus = shipId
+    ? updateShipStatus(shipId, updatedBattleField, shipsStatus)
+    : { ...shipsStatus };
   if (shipId) {
-    const isDestroyed = isShipDestroyed(
-      shipsStatus[shipId],
-      updatedBattleField,
-    );
-    updatedShipsStatus[shipId] = {
-      ...updatedShipsStatus[shipId],
-      isDestroyed,
-    };
-
-    if (!isDestroyed) {
+    if (!updatedShipsStatus[shipId].isDestroyed) {
       playSound('turret');
       playSound('enemyTargeted');
     }
