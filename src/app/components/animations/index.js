@@ -1,8 +1,10 @@
+import dynamic from 'next/dynamic';
+
 import { ENEMY, PLAYER } from '@/constants';
 
-import Firework from '../firework';
-import LossAnimation from '../loss';
-import Stopwatch from '../stopwatch';
+const Firework = dynamic(() => import('../firework'));
+const LossAnimation = dynamic(() => import('../loss'));
+const Stopwatch = dynamic(() => import('../stopwatch'));
 
 function Animations({ winner = null, started, isPlayerTurn, shootDelay }) {
   if (winner === PLAYER) {

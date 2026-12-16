@@ -1,5 +1,3 @@
-'use client';
-
 import { useFieldLogic } from '@/hooks/useFieldLogic';
 
 import FieldView from '../fieldView';

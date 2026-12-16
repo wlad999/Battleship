@@ -33,7 +33,7 @@ function Ship({ ship, item, isPlayer, showShips }) {
             (isDestroyed && !isPlayer),
         })}
         fill
-        priority={true}
+        priority={isPlayer}
       />
     </div>
   );

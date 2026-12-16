@@ -43,11 +43,9 @@ const SoundManager = {
   stopAllSound() {
     for (const [_, audio] of activeSounds.entries()) {
       try {
-        if (!audio.paused && audio.currentTime > 0) {
-          audio.loop = false;
-          audio.pause();
-          audio.currentTime = 0;
-        }
+        audio.loop = false;
+        audio.pause();
+        audio.currentTime = 0;
       } catch (_) {}
     }
   },
@@ -60,7 +58,7 @@ const SoundManager = {
   setGlobalVolume(volume) {
     globalVolume = Math.max(0, Math.min(1, volume));
     for (const [key, _] of activeSounds.entries()) {
-      const config = soundConfig[key] || {};
+      const config = soundConfig[key.replace(/-\d+$/, '')] || {};
       const node = soundNodes[key];
       if (!node) continue;
 
