@@ -40,7 +40,7 @@ export async function initSoundsAsync() {
     'destroyed-1': '/sounds/destroyed-1.mp3',
     'destroyed-2': '/sounds/destroyed-2.mp3',
     'destroyed-3': '/sounds/destroyed-3.mp3',
-    'destroyed-4': '/sounds/destroyed-3.mp3',
+    'destroyed-4': '/sounds/destroyed-4.mp3',
     'siren-0': '/sounds/siren-0.mp3',
     'siren-1': '/sounds/siren-1.mp3',
     'siren-2': '/sounds/siren-2.mp3',
