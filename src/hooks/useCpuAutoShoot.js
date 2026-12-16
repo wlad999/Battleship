@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { PLAYER } from '@/constants';
 import { cpuShoot, isGameOver } from '@/gameLogic';
 
 export function useCpuAutoShoot({
@@ -20,11 +21,19 @@ export function useCpuAutoShoot({
       return;
     }
 
-    const shootWithDelay = async () => {
-      await new Promise((resolve) => setTimeout(resolve, shootDelay));
-      const newGameState = cpuShoot(gameState);
-      setGameState(newGameState);
-    };
-    shootWithDelay();
+    const timer = setTimeout(() => {
+      const shot = cpuShoot(gameState);
+      // apply only what the CPU shot changes, keep the rest of the current state
+      // (e.g. a fire delay changed while the CPU was waiting)
+      setGameState((prev) => ({
+        ...prev,
+        [PLAYER]: shot[PLAYER],
+        huntingHistory: shot.huntingHistory,
+        nextCpuShoot: shot.nextCpuShoot,
+        isPlayerTurn: shot.isPlayerTurn,
+      }));
+    }, shootDelay);
+
+    return () => clearTimeout(timer);
   }, [isPlayerTurn, nextCpuShoot]);
 }
