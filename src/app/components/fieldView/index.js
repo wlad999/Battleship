@@ -15,7 +15,7 @@ function FieldView({
 }) {
   return (
     <div className={styles.container}>
-      <HitWaveSVG lastHitId={lastHitId} isPlayer={isPlayer} active />
+      <HitWaveSVG lastHitId={lastHitId} isPlayer={isPlayer} />
       <FieldHeader
         shipsStatus={shipsStatus}
         isPlayer={isPlayer}
