@@ -5,7 +5,9 @@ import { useState } from 'react';
 import cls from 'classnames';
 
 import { useAudioUnlock } from '@/hooks/useAudioUnlock';
+import { useCpuAutoShoot } from '@/hooks/useCpuAutoShoot';
 import { useGameAudio } from '@/hooks/useGameAudio';
+import { useGameOverCheck } from '@/hooks/useGameOverCheck';
 import { initialGameState } from '@/state';
 
 import Animations from './components/animations';
@@ -19,6 +21,8 @@ export default function Home() {
   const [gameState, setGameState] = useState(initialGameState);
   const { started, winner, shootDelay, isPlayerTurn } = gameState;
 
+  useGameOverCheck({ gameState, setGameState });
+  useCpuAutoShoot({ gameState, setGameState });
   useAudioUnlock();
   useGameAudio(started, winner);
 

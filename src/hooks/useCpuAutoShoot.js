@@ -3,21 +3,14 @@ import { useEffect } from 'react';
 import { PLAYER } from '@/constants';
 import { cpuShoot, isGameOver } from '@/gameLogic';
 
-export function useCpuAutoShoot({
-  isPlayer,
-  winner,
-  isPlayerTurn,
-  shipsStatus,
-  shootDelay,
-  gameState,
-  setGameState,
-  nextCpuShoot,
-}) {
+export function useCpuAutoShoot({ gameState, setGameState }) {
+  const { winner, isPlayerTurn, nextCpuShoot, shootDelay } = gameState;
+  const { shipsStatus } = gameState[PLAYER];
+
   useEffect(() => {
     const hasGameEnded = isGameOver(shipsStatus);
     //return from function if game is over to avoid extra shot
-    // shout on the player's field only
-    if (!isPlayer || winner || isPlayerTurn || hasGameEnded) {
+    if (winner || isPlayerTurn || hasGameEnded) {
       return;
     }
 
