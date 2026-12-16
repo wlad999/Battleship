@@ -45,6 +45,7 @@ export async function initSoundsAsync() {
     'siren-1': '/sounds/siren-1.mp3',
     'siren-2': '/sounds/siren-2.mp3',
     'siren-3': '/sounds/siren-3.mp3',
+    'siren-4': '/sounds/siren-4.mp3',
     'sonar-0': '/sounds/sonar-0.mp3',
     'turret-0': '/sounds/turret-0.mp3',
     'turret-1': '/sounds/turret-1.mp3',
