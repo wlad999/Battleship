@@ -45,7 +45,9 @@ function processShotResult({
     newShipsStatus = updateShipStatus(shipId, updatedField, shipsStatus);
 
     if (!isDestroyed) {
-      playSound('siren');
+      // restart the alarm on every hit: fade out the current siren, start a new one
+      stopSound('siren', 300);
+      playSound('siren', { skipIfPlaying: false });
       playSound('hit');
       newHuntingHistory = huntingHistory
         ? {
@@ -56,7 +58,7 @@ function processShotResult({
         : { targetedShipParts: [idx], availableCells };
     } else {
       shipsStatus[shipId].cells.length === 1 && playSound('sonar');
-      stopSound('siren');
+      stopSound('siren', 1000);
       playSound('destroyed');
       playSound('sunk');
       newHuntingHistory = null;
