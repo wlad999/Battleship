@@ -1,4 +1,4 @@
-import { audioContext, soundNodes, sounds } from './audioCore';
+import { audioContext, soundNodes } from './audioCore';
 
 export async function initSoundsAsync() {
   if (!audioContext || typeof window === 'undefined') return;
@@ -77,7 +77,6 @@ export async function initSoundsAsync() {
           gain.gain.value = 0.2;
           source.connect(gain).connect(audioContext.destination);
 
-          sounds[key] = audio;
           soundNodes[key] = { audio, source, gain };
           resolve();
         },
