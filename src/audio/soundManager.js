@@ -98,11 +98,6 @@ const SoundManager = {
     }
   },
 
-  isSoundPlaying(key) {
-    const audio = activeSounds.get(key);
-    return audio && !audio.paused;
-  },
-
   setGlobalVolume(volume) {
     globalVolume = Math.max(0, Math.min(1, volume));
     for (const [key, _] of activeSounds.entries()) {
@@ -122,6 +117,5 @@ export const {
   playSound,
   stopSound,
   stopAllSound,
-  isSoundPlaying,
   setGlobalVolume,
 } = SoundManager;
