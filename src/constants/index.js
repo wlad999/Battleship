@@ -26,6 +26,11 @@ const MAX_PLACEMENT_ATTEMPTS = 50;
 // Same as $phone-portrait in src/app/styles/_breakpoints.scss
 const PHONE_PORTRAIT_QUERY =
   'screen and (max-width: 767px) and (orientation: portrait)';
+// Same as $phone (portrait or landscape) in _breakpoints.scss
+const PHONE_QUERY = `${PHONE_PORTRAIT_QUERY}, screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse)`;
+// What is enlarged in phone portrait: zoom state { target, covers } or null
+const ZOOM_FIELD = 'field';
+const ZOOM_STATUS = 'status';
 
 export {
   horizon,
@@ -45,4 +50,7 @@ export {
   FIELD_SIZE,
   MAX_PLACEMENT_ATTEMPTS,
   PHONE_PORTRAIT_QUERY,
+  PHONE_QUERY,
+  ZOOM_FIELD,
+  ZOOM_STATUS,
 };

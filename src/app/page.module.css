@@ -43,6 +43,12 @@
     /* enemy field: full width; own field: whatever height is left */
     --fe: min(450px, 100vw - 16px);
     --fp: max(0px, min(100svh - 104px - var(--fe), 100vw - 112px));
+    /* enlarged own field / status panel: 88% of the enemy field. Its top is
+       level with the own field; if it does not fit below, it is lifted to
+       the screen bottom (and may cover the enemy field). --zb is its bottom
+       margin inside the last grid row (whose height is the --fp formula). */
+    --sp: calc(var(--fe) * 0.88);
+    --zb: max(0px, 100svh - 104px - var(--fe) - var(--sp));
     display: grid;
     grid-template-columns: var(--fp) 1fr 1fr;
     grid-template-rows: 28px 18px var(--fe) 18px 1fr;
@@ -60,6 +66,37 @@
 
   .page {
     display: contents;
+  }
+
+  /* Panel under the enlarged statuses: same size as the enlarged own
+     field, at the right edge of the screen, placed like it (see --zb) */
+  .statusPanel {
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    align-self: end;
+    justify-self: end;
+    margin-bottom: var(--zb);
+    width: var(--sp);
+    height: var(--sp);
+    background-color: #33503f; /* page background #3c5c4a, a bit darker */
+    border: 1px solid #999;
+    box-shadow: 0 0 16px 4px rgba(0, 0, 0, 0.8);
+    z-index: 3;
+  }
+
+  /* Tap target where the statuses stand while they are enlarged */
+  .statusSpot {
+    grid-row: 5;
+    grid-column: 2 / -1;
+    align-self: stretch;
+  }
+}
+
+/* The status panel and tap target only exist in phone portrait */
+.statusPanel,
+.statusSpot {
+  @media not screen and (max-width: 767px) and (orientation: portrait) {
+    display: none;
   }
 }
 

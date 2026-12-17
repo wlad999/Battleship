@@ -1,6 +1,7 @@
 import cls from 'classnames';
 
-import { PHONE_PORTRAIT_QUERY } from '@/constants';
+import { ZOOM_FIELD, ZOOM_STATUS } from '@/constants';
+import { isPhonePortrait, zoomCoversEnemy } from '@/utils';
 
 import FieldCell from '../fieldCell';
 import FieldHeader from '../fieldHeader';
@@ -16,21 +17,32 @@ function FieldView({
   started,
   showShips,
   handleClick,
-  zoomed,
-  setZoomed,
+  zoom,
+  setZoom,
 }) {
-  // Phone portrait only: a tap on the own (small) field enlarges it over
-  // the enemy field. While it is enlarged, a tap on either field puts it
-  // back, and a tap on the enemy field does not shoot.
-  const isPhonePortrait = () => window.matchMedia(PHONE_PORTRAIT_QUERY).matches;
+  // Phone portrait only:
+  // - a tap on the own (small) field enlarges it, pinned to the bottom;
+  //   a tap on it again puts it back;
+  // - the statuses can be enlarged the same way (see Status);
+  // - if the enlarged field or statuses cover part of the enemy field
+  //   (zoom.covers), the enemy field is darkened and blocked: a tap on it
+  //   puts everything back and does not shoot. If not, it stays playable.
+  const fieldZoomed = isPlayer && zoom?.target === ZOOM_FIELD;
+  const statusZoomed = zoom?.target === ZOOM_STATUS;
+  const enemyBlocked = !isPlayer && !!zoom?.covers;
 
   const handleOwnFieldClick = () => {
-    if (isPhonePortrait()) setZoomed((prev) => !prev);
+    if (!isPhonePortrait()) return;
+    if (zoom) {
+      setZoom(null);
+      return;
+    }
+    setZoom({ target: ZOOM_FIELD, covers: zoomCoversEnemy() });
   };
 
   const handleEnemyFieldClickCapture = (e) => {
-    if (!zoomed) return;
-    setZoomed(false);
+    if (!zoom?.covers) return;
+    setZoom(null);
     // Zoom is only visible in portrait; elsewhere let the shot through
     if (isPhonePortrait()) e.stopPropagation();
   };
@@ -39,7 +51,7 @@ function FieldView({
     <div
       className={cls(styles.container, {
         [styles.player]: isPlayer,
-        [styles.zoomedContainer]: isPlayer && zoomed,
+        [styles.zoomedContainer]: fieldZoomed,
       })}
     >
       <HitWaveSVG lastHitId={lastHitId} isPlayer={isPlayer} />
@@ -47,9 +59,15 @@ function FieldView({
         shipsStatus={shipsStatus}
         isPlayer={isPlayer}
         started={started}
+        zoomed={statusZoomed}
+        setZoom={setZoom}
       />
       <div
-        className={cls(styles.wrapper, { [styles.zoomed]: isPlayer && zoomed })}
+        className={cls(styles.wrapper, {
+          [styles.zoomed]: fieldZoomed,
+          [styles.dimmed]: isPlayer && statusZoomed,
+          [styles.blocked]: enemyBlocked,
+        })}
         onClick={isPlayer ? handleOwnFieldClick : undefined}
         onClickCapture={isPlayer ? undefined : handleEnemyFieldClickCapture}
       >

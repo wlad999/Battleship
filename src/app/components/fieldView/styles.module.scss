@@ -94,10 +94,21 @@
     grid-column: 1 / -1;
     align-self: end;
     justify-self: start;
-    width: calc(var(--fe) * 0.88);
+    margin-bottom: var(--zb); // see page.module.css
+    width: var(--sp);
     z-index: 3;
     border-color: #999;
     box-shadow: 0 0 16px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  // Own field darkened while the statuses are enlarged over it
+  .dimmed {
+    filter: brightness(0.6);
+  }
+
+  // Enemy field blocked while the enlarged own field covers part of it
+  .blocked {
+    filter: brightness(0.2);
   }
 
   // "Player fleet" label moves to the top-left corner above the enlarged field

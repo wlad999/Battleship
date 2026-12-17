@@ -1,19 +1,35 @@
 import cls from 'classnames';
 
-import { ENEMY, PLAYER } from '@/constants';
+import { ENEMY, PLAYER, ZOOM_STATUS } from '@/constants';
 import { groupAndSortShips } from '@/gameLogic';
+import { isPhonePortrait, zoomCoversEnemy } from '@/utils';
 
 import styles from './styles.module.scss';
 
-function Status({ shipsStatus = {}, isPlayer, started }) {
+function Status({ shipsStatus = {}, isPlayer, started, zoomed, setZoom }) {
   if (!Object.values(shipsStatus).length || !started) {
     return;
   }
 
   const groupedShips = groupAndSortShips(shipsStatus);
 
+  // Phone portrait only: a tap enlarges both statuses on a panel the size
+  // of the enlarged own field (see FieldView for the rules), the next tap
+  // puts them back
+  const handleClick = () => {
+    if (zoomed) setZoom(null);
+    else if (isPhonePortrait())
+      setZoom({ target: ZOOM_STATUS, covers: zoomCoversEnemy() });
+  };
+
   return (
-    <div className={cls(styles.status, { [styles.playerStatus]: isPlayer })}>
+    <div
+      className={cls(styles.status, {
+        [styles.playerStatus]: isPlayer,
+        [styles.zoomed]: zoomed,
+      })}
+      onClick={handleClick}
+    >
       <p className={styles.title}>
         {isPlayer ? PLAYER : ENEMY}
         <span className={styles.titleSuffix}> fleet status</span>
