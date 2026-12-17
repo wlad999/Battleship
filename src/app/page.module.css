@@ -31,3 +31,56 @@
     padding: 10px;
   }
 }
+
+/*
+ * Phone layouts: the page becomes a grid and field sizes come from the
+ * screen. Field blocks use display: contents, so the field, its label and
+ * its fleet status are placed straight into these grid areas.
+ * Same queries as src/app/styles/_breakpoints.scss.
+ */
+@media screen and (max-width: 767px) and (orientation: portrait) {
+  .container {
+    /* enemy field: full width; own field: whatever height is left */
+    --fe: min(450px, 100vw - 16px);
+    --fp: max(0px, min(100svh - 104px - var(--fe), 100vw - 112px));
+    display: grid;
+    grid-template-columns: var(--fp) 1fr 1fr;
+    grid-template-rows: 28px 18px var(--fe) 18px 1fr;
+    grid-template-areas:
+      "top top top"
+      "eLabel eLabel eLabel"
+      "eField eField eField"
+      "pLabel pLabel pLabel"
+      "pField eStat pStat";
+    gap: 6px;
+    align-items: start;
+    padding: 8px;
+    min-height: 100svh;
+  }
+
+  .page {
+    display: contents;
+  }
+}
+
+@media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .container {
+    /* both fields as tall as the screen allows, statuses in the middle */
+    --f: min(450px, 100svh - 50px, (100vw - 158px) / 2);
+    display: grid;
+    grid-template-columns: var(--f) 1fr var(--f);
+    grid-template-rows: 28px auto 1fr;
+    grid-template-areas:
+      "eLabel . pLabel"
+      "eField eStat pField"
+      "eField pStat pField";
+    gap: 6px;
+    align-items: start;
+    padding: 8px;
+    min-height: 100svh;
+  }
+
+  .page {
+    display: contents;
+  }
+}

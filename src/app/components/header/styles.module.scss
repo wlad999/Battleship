@@ -1,3 +1,5 @@
+@use "../../styles/breakpoints" as *;
+
 .title {
   margin-bottom: 15px;
   max-width: 78%;
@@ -63,4 +65,70 @@
 
 .toBattleWrapper {
   margin-bottom: 10px;
+}
+
+// Phone layouts: turn title, start buttons and end buttons share one
+// fixed-height top row, so the page never jumps between game stages.
+// The result text sits over the enemy field.
+@media #{$phone} {
+  .turn {
+    margin: 0;
+    max-width: none;
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .startButtonContainer,
+  .toBattleWrapper {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    margin: 0;
+    align-self: center;
+  }
+
+  .button {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 13px;
+    line-height: 26px;
+  }
+
+  .showShipsButton {
+    margin-left: 0;
+  }
+
+  .result {
+    grid-area: eField;
+    align-self: center;
+    margin: 0;
+    max-width: none;
+    padding: 0 12px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.3;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+@media #{$phone-portrait} {
+  .turn,
+  .startButtonContainer,
+  .toBattleWrapper {
+    grid-area: top;
+    justify-self: start;
+  }
+}
+
+@media #{$phone-landscape} {
+  .turn,
+  .startButtonContainer,
+  .toBattleWrapper {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
 }

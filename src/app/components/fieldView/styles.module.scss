@@ -1,3 +1,5 @@
+@use "../../styles/breakpoints" as *;
+
 .container {
   padding-bottom: 10px;
   max-width: 450px;
@@ -46,5 +48,82 @@
   }
   100% {
     transform: scale(1);
+  }
+}
+
+// Phone layouts: the field block dissolves into the page grid
+// (areas and sizes come from src/app/page.module.css)
+@media #{$phone} {
+  .container {
+    display: contents;
+  }
+
+  .container h3 {
+    grid-area: eLabel;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .player h3 {
+    grid-area: pLabel;
+  }
+
+  .wrapper {
+    grid-area: eField;
+    max-width: none;
+  }
+
+  .player .wrapper {
+    grid-area: pField;
+  }
+}
+
+@media #{$phone-portrait} {
+  .wrapper {
+    width: var(--fe);
+  }
+
+  .player .wrapper {
+    width: var(--fp);
+  }
+
+  // Own field enlarged, pinned to the bottom of the screen. A bit narrower
+  // than the enemy field and framed, so the enemy field shows around it
+  .player .zoomed {
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    align-self: end;
+    justify-self: start;
+    width: calc(var(--fe) * 0.88);
+    z-index: 3;
+    border-color: #999;
+    box-shadow: 0 0 16px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  // "Player fleet" label moves to the top-left corner above the enlarged field
+  .zoomedContainer h3 {
+    grid-row: 3 / -1;
+    grid-column: 1 / -1;
+    align-self: end;
+    margin-bottom: calc(var(--fe) * 0.88 + 2px);
+    z-index: 3;
+    text-shadow: 0 1px 3px #000;
+  }
+}
+
+@media #{$phone-landscape} {
+  .container h3 {
+    line-height: 28px;
+  }
+
+  // Right-aligned so it stays clear of the centered top-row buttons
+  // and the sound/menu buttons (76px wide)
+  .player h3 {
+    justify-self: end;
+    margin-right: 70px;
+  }
+
+  .wrapper {
+    width: var(--f);
   }
 }

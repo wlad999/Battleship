@@ -20,6 +20,8 @@ import styles from './page.module.css';
 export default function Home() {
   const [gameState, setGameState] = useState(initialGameState);
   const { started, winner, shootDelay, isPlayerTurn } = gameState;
+  // Phone portrait: own field enlarged over the enemy field (see FieldView)
+  const [ownFieldZoomed, setOwnFieldZoomed] = useState(false);
 
   useGameOverCheck({ gameState, setGameState });
   useCpuAutoShoot({ gameState, setGameState });
@@ -41,8 +43,19 @@ export default function Home() {
         shootDelay={shootDelay}
       />
       <div className={styles.page}>
-        <Field gameState={gameState} setGameState={setGameState} />
-        <Field gameState={gameState} setGameState={setGameState} isPlayer />
+        <Field
+          gameState={gameState}
+          setGameState={setGameState}
+          zoomed={ownFieldZoomed}
+          setZoomed={setOwnFieldZoomed}
+        />
+        <Field
+          gameState={gameState}
+          setGameState={setGameState}
+          zoomed={ownFieldZoomed}
+          setZoomed={setOwnFieldZoomed}
+          isPlayer
+        />
       </div>
     </div>
   );

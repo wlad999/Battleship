@@ -13,8 +13,11 @@ function Status({ shipsStatus = {}, isPlayer, started }) {
   const groupedShips = groupAndSortShips(shipsStatus);
 
   return (
-    <>
-      <p className={styles.title}>{isPlayer ? PLAYER : ENEMY} fleet status</p>
+    <div className={cls(styles.status, { [styles.playerStatus]: isPlayer })}>
+      <p className={styles.title}>
+        {isPlayer ? PLAYER : ENEMY}
+        <span className={styles.titleSuffix}> fleet status</span>
+      </p>
       <div className={styles.statusContainer}>
         {groupedShips.map((group, groupIdx) => (
           <div className={styles.group} key={groupIdx}>
@@ -37,7 +40,7 @@ function Status({ shipsStatus = {}, isPlayer, started }) {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 

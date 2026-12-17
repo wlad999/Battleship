@@ -1,3 +1,5 @@
+@use "../../styles/breakpoints" as *;
+
 .ship {
   display: flex;
   width: fit-content;
@@ -55,4 +57,55 @@
 
 .ship-4 {
   background-image: url("/assets/ship-side-4.webp");
+}
+
+// Phone layouts: one ship per line (4, 3, 3, 2, 2, 2, 1, 1, 1, 1),
+// cell size --c comes from the free space (see page.module.css)
+@media #{$phone} {
+  .status {
+    grid-area: eStat;
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  .playerStatus {
+    grid-area: pStat;
+  }
+
+  .title {
+    text-align: start;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .statusContainer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .group {
+    display: contents;
+  }
+
+  .cell {
+    width: var(--c);
+    height: calc(var(--c) * 0.83);
+  }
+}
+
+@media #{$phone-portrait} {
+  .status {
+    --c: min(22px, 25cqi, (var(--fp) - 36px) / 8.3);
+  }
+
+  // The narrow column only fits "Enemy" / "Player"
+  .titleSuffix {
+    display: none;
+  }
+}
+
+@media #{$phone-landscape} {
+  .status {
+    --c: min(22px, 25cqi, (100svh - 128px) / 16.6);
+  }
 }

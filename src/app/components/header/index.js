@@ -37,7 +37,9 @@ function Header({ gameState, setGameState }) {
   return (
     <>
       {!winner && started && (
-        <h2 className={styles.title}>{isPlayerTurn ? PLAYER : ENEMY} turn</h2>
+        <h2 className={cls(styles.title, styles.turn)}>
+          {isPlayerTurn ? PLAYER : ENEMY} turn
+        </h2>
       )}
       {!started && (
         <div className={styles.startButtonContainer}>
@@ -54,7 +56,7 @@ function Header({ gameState, setGameState }) {
       )}
       {winner && (
         <>
-          <h2 className={styles.title}>
+          <h2 className={cls(styles.title, styles.result)}>
             {winner === ENEMY
               ? "Captain, you've lost! Don't give up, try again!"
               : 'Boom! You sunk ’em all, Admiral! Don’t retire yet — fight another battle for your country!'}

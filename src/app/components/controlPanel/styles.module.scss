@@ -1,3 +1,5 @@
+@use "../../styles/breakpoints" as *;
+
 %buttonBase {
   width: 35px;
   height: 35px;
@@ -74,4 +76,20 @@
 
 .hidden {
   display: none;
+}
+
+// Phone layouts: smaller buttons that line up with the 28px top row
+@media #{$phone} {
+  .muteButton,
+  .statusButton {
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    font-size: 13px;
+  }
+
+  .topBarClosed {
+    width: 76px;
+    padding: 8px;
+  }
 }

@@ -23,6 +23,10 @@ const LAST_IDX = FIELD_SIZE - 1;
 
 const MAX_PLACEMENT_ATTEMPTS = 50;
 
+// Same as $phone-portrait in src/app/styles/_breakpoints.scss
+const PHONE_PORTRAIT_QUERY =
+  'screen and (max-width: 767px) and (orientation: portrait)';
+
 export {
   horizon,
   vertical,
@@ -40,4 +44,5 @@ export {
   FIRST_ROW_NUM,
   FIELD_SIZE,
   MAX_PLACEMENT_ATTEMPTS,
+  PHONE_PORTRAIT_QUERY,
 };
