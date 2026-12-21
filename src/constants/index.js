@@ -27,10 +27,16 @@ const MAX_PLACEMENT_ATTEMPTS = 50;
 const PHONE_PORTRAIT_QUERY =
   'screen and (max-width: 767px) and (orientation: portrait)';
 // Same as $phone (portrait or landscape) in _breakpoints.scss
-const PHONE_QUERY = `${PHONE_PORTRAIT_QUERY}, screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse)`;
+const PHONE_QUERY = `${PHONE_PORTRAIT_QUERY}, screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (min-width: 768px) and (orientation: landscape)`;
 // What is enlarged in phone portrait: zoom state { target, covers } or null
 const ZOOM_FIELD = 'field';
 const ZOOM_STATUS = 'status';
+// Game modes: vs CPU in the browser, or online through the WebSocket server
+const MODE_CPU = 'cpu';
+const MODE_ONLINE = 'online';
+// Online: a hit enemy cell whose ship is not known yet (the server tells
+// which ship it was only when the ship is sunk)
+const HIDDEN_SHIP_ID = 'hidden';
 
 export {
   horizon,
@@ -53,4 +59,7 @@ export {
   PHONE_QUERY,
   ZOOM_FIELD,
   ZOOM_STATUS,
+  MODE_CPU,
+  MODE_ONLINE,
+  HIDDEN_SHIP_ID,
 };

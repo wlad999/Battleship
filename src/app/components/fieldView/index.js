@@ -4,7 +4,7 @@ import { ZOOM_FIELD, ZOOM_STATUS } from '@/constants';
 import { isPhonePortrait, zoomCoversEnemy } from '@/utils';
 
 import FieldCell from '../fieldCell';
-import FieldHeader from '../fieldHeader';
+import FieldHeader, { FleetTitle } from '../fieldHeader';
 import HitWaveSVG from '../hitWave';
 
 import styles from './styles.module.scss';
@@ -62,6 +62,7 @@ function FieldView({
         zoomed={statusZoomed}
         setZoom={setZoom}
       />
+      <FleetTitle isPlayer={isPlayer} />
       <div
         className={cls(styles.wrapper, {
           [styles.zoomed]: fieldZoomed,

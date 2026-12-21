@@ -1,22 +1,40 @@
 import { useCallback } from 'react';
 
-import { ENEMY, PLAYER } from '@/constants';
+import { ENEMY, MODE_ONLINE, PLAYER } from '@/constants';
 import { playerShoot } from '@/gameLogic';
 
 import { useAutoPlaceShips } from './useAutoPlaceShips';
 
-export function useFieldLogic({ isPlayer = false, gameState, setGameState }) {
+export function useFieldLogic({
+  isPlayer = false,
+  gameState,
+  setGameState,
+  onlineShoot,
+}) {
   const fieldKey = isPlayer ? PLAYER : ENEMY;
   const fieldState = gameState[fieldKey];
   const { battleField, shipsStatus, lastHitId } = fieldState;
 
-  const { isPlayerTurn, winner, placeShips, started, showShips } = gameState;
+  const { isPlayerTurn, winner, placeShips, started, showShips, mode } =
+    gameState;
 
-  useAutoPlaceShips({ isPlayer, placeShips, started, fieldKey, setGameState });
+  useAutoPlaceShips({
+    isPlayer,
+    placeShips,
+    started,
+    fieldKey,
+    setGameState,
+    mode,
+  });
 
   const handleClick = useCallback(
     (idx) => {
       if (isPlayer) return;
+      // Online: the shot goes to the server, the result comes back from it
+      if (mode === MODE_ONLINE) {
+        onlineShoot(idx);
+        return;
+      }
 
       setGameState((prevGameState) => {
         const { battleField: prevBattleField } = prevGameState[fieldKey];
@@ -32,7 +50,7 @@ export function useFieldLogic({ isPlayer = false, gameState, setGameState }) {
         return playerShoot(prevGameState, idx);
       });
     },
-    [isPlayer, fieldKey, setGameState],
+    [isPlayer, fieldKey, setGameState, mode, onlineShoot],
   );
 
   return {

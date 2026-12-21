@@ -1,8 +1,10 @@
+import { memo } from 'react';
+
 import cls from 'classnames';
 
 import styles from './styles.module.scss';
 
-export default function AudioControlPanel({
+function AudioControlPanel({
   muted,
   volume,
   onToggleMute,
@@ -41,3 +43,6 @@ export default function AudioControlPanel({
     </>
   );
 }
+
+// Hidden settings panel: no re-render on every shot
+export default memo(AudioControlPanel);

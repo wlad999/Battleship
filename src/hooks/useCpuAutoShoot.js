@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
 
-import { PLAYER } from '@/constants';
+import { MODE_ONLINE, PLAYER } from '@/constants';
 import { cpuShoot, isGameOver } from '@/gameLogic';
 
 export function useCpuAutoShoot({ gameState, setGameState }) {
-  const { winner, isPlayerTurn, nextCpuShoot, shootDelay } = gameState;
+  const { winner, isPlayerTurn, nextCpuShoot, shootDelay, mode } = gameState;
   const { shipsStatus } = gameState[PLAYER];
 
   useEffect(() => {
     const hasGameEnded = isGameOver(shipsStatus);
     //return from function if game is over to avoid extra shot
-    if (winner || isPlayerTurn || hasGameEnded) {
+    if (mode === MODE_ONLINE || winner || isPlayerTurn || hasGameEnded) {
       return;
     }
 

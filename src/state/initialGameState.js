@@ -1,6 +1,7 @@
-import { ENEMY, PLAYER } from '@/constants';
+import { ENEMY, MODE_CPU, PLAYER } from '@/constants';
 
 export const initialGameState = {
+  mode: MODE_CPU,
   isPlayerTurn: true,
   winner: null,
   started: false,

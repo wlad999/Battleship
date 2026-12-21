@@ -1,0 +1,119 @@
+@use "../../styles/breakpoints" as *;
+
+// Desktop: a row of its own between the buttons and the fields. It keeps
+// its height when empty, so the fields never move.
+.slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 10px;
+}
+
+.panel {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: rgba(38, 61, 48, 0.95);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  font-family: "Consolas", monospace;
+  font-size: 14px;
+  color: #c2bfa3;
+}
+
+.text,
+.notice {
+  margin: 0;
+  text-align: center;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e0c98a;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.button,
+.close {
+  font-family: inherit;
+  border: 1px solid #3f4a3f;
+  border-radius: 999px;
+  background-color: #3a4d3d;
+  color: #c2bfa3;
+  cursor: pointer;
+  padding: 3px 12px;
+  font-size: 13px;
+
+  &:hover {
+    background-color: #5a5a58;
+  }
+}
+
+.close {
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+// Phones: over the top of the enemy field (no ships are shown there before
+// they are hit); on the end screen at its bottom, under the result text
+@media #{$phone} {
+  .slot {
+    grid-area: eField;
+    align-self: start;
+    justify-self: center;
+    width: auto;
+    max-width: calc(100% - 24px);
+    min-height: 0;
+    margin: 10px 0 0;
+    z-index: 2;
+    // only the box itself takes taps, the free field around it does not
+    pointer-events: none;
+  }
+
+  .endScreen {
+    align-self: end;
+    margin: 0 0 10px;
+
+    // see-through like the result text, so the ships under it show
+    .panel {
+      background-color: rgba(38, 61, 48, 0.8);
+    }
+  }
+
+  .panel {
+    pointer-events: auto;
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  // Last-chance timer: right side of the "Enemy fleet" row, off the field;
+  // a long text wraps to two lines inside the row
+  .labelRow {
+    grid-area: eLabel;
+    align-self: center;
+    justify-self: end;
+    max-width: calc(100% - 115px);
+    margin: 0;
+
+    .panel {
+      padding: 3px 8px;
+      font-size: 11px;
+      line-height: 1.15;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
 
 import cls from 'classnames';
 
@@ -57,4 +57,4 @@ function FireDelayPanel({ onSetGameState, shootDelay, started }) {
   );
 }
 
-export default FireDelayPanel;
+export default memo(FireDelayPanel);

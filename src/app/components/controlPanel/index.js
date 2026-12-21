@@ -9,10 +9,12 @@ import { isPhone } from '@/utils';
 import AudioControlPanel from '../audioControlPanel';
 import ContactPanel from '../communication';
 import FireDelayPanel from '../fireDelayPanel';
+import OnlineMenu from '../onlineMenu';
 
 import styles from './styles.module.scss';
 
-function ControlPanel({ onSetGameState, shootDelay, started }) {
+// panelOpen: false | 'settings' | 'online'
+function ControlPanel({ onSetGameState, shootDelay, started, online }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const { volume, muted, toggleMute, handleVolumeChange, handleVolumePreview } =
     useAudioState(started);
@@ -21,8 +23,37 @@ function ControlPanel({ onSetGameState, shootDelay, started }) {
 
   const togglePanel = () => {
     playSound('menuButton-0');
-    setPanelOpen((prev) => !prev);
+    setPanelOpen((prev) => (prev ? false : 'settings'));
   };
+
+  const openOnline = () => {
+    playSound('menuButton-0');
+    setPanelOpen('online');
+  };
+
+  // "online" button: shown right away, also in the server-rendered page
+  // (the panel says "Connecting…" until the server answers); hidden only
+  // during an online game. The dot:
+  // yellow while we wait (queue or friend link), green when someone waits
+  // in the queue, gray when nobody does or there is no connection yet.
+  const { phase } = online;
+  // Also on the end screen once the room is closed (opponent fled or left)
+  const showOnline =
+    phase === 'off' ||
+    phase === 'hosting' ||
+    (phase === 'over' && online.opponentGone);
+  const { waitingNick, inQueue } = online.queue;
+  let dot = styles.dotGray;
+  if (inQueue || (phase === 'hosting' && online.linkSent)) {
+    dot = styles.dotYellow;
+  } else if (waitingNick !== null) dot = styles.dotGreen;
+  // No connection for sure: red "offline" instead of "online"
+  const { offline } = online;
+  if (offline) dot = styles.dotRed;
+  const label = offline ? 'offline' : 'online';
+
+  // An online game started: its panel closes
+  if (panelOpen === 'online' && !showOnline) setPanelOpen(false);
 
   // Phones: a tap anywhere outside the open panel closes it. That tap does
   // nothing else (no shot, no zoom).
@@ -60,19 +91,35 @@ function ControlPanel({ onSetGameState, shootDelay, started }) {
       className={cls(styles.wrapper, { [styles.topBarClosed]: !panelOpen })}
     >
       <div className={cls(styles.topBar, { [styles.mb0]: !panelOpen })}>
+        {!panelOpen && showOnline && (
+          <button onClick={openOnline} className={styles.onlineButton}>
+            {label}
+            <span className={cls(styles.dot, dot)} />
+          </button>
+        )}
         {!panelOpen && (
           <button onClick={toggleMute} className={styles.muteButton}>
             {muted ? '🔇' : '🔊'}
           </button>
+        )}
+        {panelOpen === 'online' && (
+          <span className={styles.panelTitle}>
+            {label.toUpperCase()} <span className={cls(styles.dot, dot)} />
+          </span>
         )}
 
         <button onClick={togglePanel} className={styles.statusButton}>
           <span>{panelOpen ? '✖' : '≡'}</span>
         </button>
       </div>
+      {panelOpen === 'online' && (
+        <div className={styles.panelBody}>
+          <OnlineMenu online={online} />
+        </div>
+      )}
       <div
         className={cls(styles.panelBody, {
-          [styles.hidden]: !panelOpen,
+          [styles.hidden]: panelOpen !== 'settings',
         })}
       >
         <AudioControlPanel

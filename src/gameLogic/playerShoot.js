@@ -3,8 +3,17 @@ import { ENEMY } from '@/constants';
 
 import { getFieldWithTargetedCell, updateShipStatus } from './shotProcessor.js';
 
-function playerShoot(gameState, idx) {
+// Sounds of the player's own shot (vs CPU or online).
+// result: 'miss' | 'hit' | 'sunk'
+function playPlayerShotSounds(result) {
   playSound('shot');
+  if (result === 'hit') {
+    playSound('turret');
+    playSound('enemyTargeted');
+  }
+}
+
+function playerShoot(gameState, idx) {
   const {
     [ENEMY]: { battleField, shipsStatus },
   } = gameState;
@@ -12,13 +21,10 @@ function playerShoot(gameState, idx) {
   const shipId = updatedBattleField[idx].shipId;
   const updatedShipsStatus = shipId
     ? updateShipStatus(shipId, updatedBattleField, shipsStatus)
-    : { ...shipsStatus };
-  if (shipId) {
-    if (!updatedShipsStatus[shipId].isDestroyed) {
-      playSound('turret');
-      playSound('enemyTargeted');
-    }
-  }
+    : shipsStatus;
+  let result = 'miss';
+  if (shipId) result = updatedShipsStatus[shipId].isDestroyed ? 'sunk' : 'hit';
+  playPlayerShotSounds(result);
   return {
     ...gameState,
     [ENEMY]: {
@@ -30,4 +36,4 @@ function playerShoot(gameState, idx) {
   };
 }
 
-export { playerShoot };
+export { playerShoot, playPlayerShotSounds };

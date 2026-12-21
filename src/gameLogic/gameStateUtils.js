@@ -26,6 +26,17 @@ function getShotCoords(lastHitId, isPlayer) {
   if (!el) return null;
 
   const rect = el.getBoundingClientRect();
+  // The wave is drawn over the positioned box that holds the field (the
+  // page container, which is centered on desktop), so count from its corner.
+  // A fixed (enlarged) field has none: count from the page corner.
+  const base = el.parentElement?.offsetParent;
+  if (base) {
+    const baseRect = base.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2 - baseRect.left,
+      y: rect.top + rect.height / 2 - baseRect.top,
+    };
+  }
   const scrollX = window.scrollX || window.pageXOffset;
   const scrollY = window.scrollY || window.pageYOffset;
 

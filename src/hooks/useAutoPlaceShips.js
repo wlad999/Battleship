@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { MODE_ONLINE } from '@/constants';
 import { placeShipsOnField } from '@/gameLogic';
 
 export function useAutoPlaceShips({
@@ -8,11 +9,14 @@ export function useAutoPlaceShips({
   started,
   fieldKey,
   setGameState,
+  mode,
 }) {
   useEffect(() => {
     if ((!isPlayer && placeShips !== null) || started) {
       return;
     }
+    // Online: the enemy fleet is on the server, not here
+    if (!isPlayer && mode === MODE_ONLINE) return;
 
     const { shipsStatus, filledField } = placeShipsOnField();
     setGameState((prev) => ({

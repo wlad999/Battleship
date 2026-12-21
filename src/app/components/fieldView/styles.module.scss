@@ -60,6 +60,7 @@
 
   .container h3 {
     grid-area: eLabel;
+    align-self: end;
     font-size: 14px;
     line-height: 18px;
   }
@@ -127,11 +128,11 @@
     line-height: 28px;
   }
 
-  // Right-aligned so it stays clear of the centered top-row buttons
-  // and the sound/menu buttons (76px wide)
+  // Right-aligned so it stays clear of the centered top-row buttons,
+  // left of the online, sound and menu buttons (130px wide)
   .player h3 {
     justify-self: end;
-    margin-right: 70px;
+    margin-right: 140px;
   }
 
   .wrapper {

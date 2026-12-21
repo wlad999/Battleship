@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { ENEMY, PLAYER } from '@/constants';
+import { ENEMY, MODE_ONLINE, PLAYER } from '@/constants';
 import { isGameOver } from '@/gameLogic';
 
 export function useGameOverCheck({ gameState, setGameState }) {
@@ -9,6 +9,9 @@ export function useGameOverCheck({ gameState, setGameState }) {
     gameState[PLAYER];
 
   useEffect(() => {
+    // Online: the server says who won
+    if (gameState.mode === MODE_ONLINE) return;
+
     let winner = null;
     // all enemy ships destroyed -> player wins
     if (enemyField.length && isGameOver(enemyShips)) {

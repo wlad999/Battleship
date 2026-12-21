@@ -42,16 +42,18 @@
   .container {
     /* enemy field: full width; own field: whatever height is left */
     --fe: min(450px, 100vw - 16px);
-    --fp: max(0px, min(100svh - 104px - var(--fe), 100vw - 112px));
+    --fp: max(0px, min(100svh - 114px - var(--fe), 100vw - 112px));
     /* enlarged own field / status panel: 88% of the enemy field. Its top is
        level with the own field; if it does not fit below, it is lifted to
        the screen bottom (and may cover the enemy field). --zb is its bottom
        margin inside the last grid row (whose height is the --fp formula). */
     --sp: calc(var(--fe) * 0.88);
-    --zb: max(0px, 100svh - 104px - var(--fe) - var(--sp));
+    --zb: max(0px, 100svh - 114px - var(--fe) - var(--sp));
     display: grid;
     grid-template-columns: var(--fp) 1fr 1fr;
-    grid-template-rows: 28px 18px var(--fe) 18px 1fr;
+    /* the enemy label row is taller: the "online" button under the top
+       buttons keeps the same 8px gap to the enemy field as to the top */
+    grid-template-rows: 28px 28px var(--fe) 18px 1fr;
     grid-template-areas:
       "top top top"
       "eLabel eLabel eLabel"
@@ -100,7 +102,7 @@
   }
 }
 
-@media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+@media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (min-width: 768px) and (orientation: landscape) {
   .container {
     /* both fields as tall as the screen allows, statuses in the middle */
     --f: min(450px, 100svh - 50px, (100vw - 158px) / 2);
@@ -119,5 +121,19 @@
 
   .page {
     display: contents;
+  }
+}
+
+/* Desktop / tablet (same side-by-side layout as a landscape phone):
+   the page is centered and no wider than the two fields plus the
+   statuses between them; rows do not stretch to the window height */
+@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+  .container {
+    max-width: calc(2 * var(--f) + 320px);
+    margin: 0 auto;
+    grid-template-rows: 28px auto auto;
+    align-content: start;
+    /* page color around the centered page, to the window edges */
+    box-shadow: 0 0 0 100vmax #3c5c4a;
   }
 }

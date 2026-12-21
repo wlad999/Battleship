@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import cls from 'classnames';
 
 import { ENEMY, PLAYER, ZOOM_STATUS } from '@/constants';
@@ -60,4 +62,5 @@ function Status({ shipsStatus = {}, isPlayer, started, zoomed, setZoom }) {
   );
 }
 
-export default Status;
+// Re-renders only when its fleet changes (a ship sunk), not on every shot
+export default memo(Status);

@@ -9,12 +9,15 @@ import { useAudioUnlock } from '@/hooks/useAudioUnlock';
 import { useCpuAutoShoot } from '@/hooks/useCpuAutoShoot';
 import { useGameAudio } from '@/hooks/useGameAudio';
 import { useGameOverCheck } from '@/hooks/useGameOverCheck';
+import { useOnlineGame } from '@/hooks/useOnlineGame';
+import { useTabSignal } from '@/hooks/useTabSignal';
 import { initialGameState } from '@/state';
 
 import Animations from './components/animations';
 import ControlPanel from './components/controlPanel';
 import Field from './components/field';
 import Header from './components/header';
+import OnlinePanel from './components/onlinePanel';
 
 import styles from './page.module.css';
 
@@ -31,9 +34,15 @@ export default function Home() {
     if (!started) setZoom(null);
   }
 
+  const online = useOnlineGame({ gameState, setGameState });
   useGameOverCheck({ gameState, setGameState });
   useCpuAutoShoot({ gameState, setGameState });
   useAudioUnlock();
+  let waitingTitle = null;
+  if (online.phase === 'hosting' && online.linkSent) {
+    waitingTitle = 'Waiting for a friend…';
+  } else if (online.queue.inQueue) waitingTitle = 'Searching…';
+  useTabSignal({ waitingTitle, attention: online.attention });
   useGameAudio(started, winner);
 
   return (
@@ -42,8 +51,19 @@ export default function Home() {
         onSetGameState={setGameState}
         shootDelay={shootDelay}
         started={started}
+        online={online}
       />
-      <Header gameState={gameState} setGameState={setGameState} />
+      <Header
+        gameState={gameState}
+        setGameState={setGameState}
+        online={online}
+      />
+      <OnlinePanel
+        online={online}
+        mode={gameState.mode}
+        isPlayerTurn={isPlayerTurn}
+        winner={winner}
+      />
       <Animations
         winner={winner}
         started={started}
@@ -56,6 +76,7 @@ export default function Home() {
           setGameState={setGameState}
           zoom={zoom}
           setZoom={setZoom}
+          onlineShoot={online.shoot}
         />
         <Field
           gameState={gameState}

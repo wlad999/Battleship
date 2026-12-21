@@ -1,7 +1,7 @@
 // Phone layouts. The page grid itself lives in src/app/page.module.css
 // (plain CSS, so the same queries are written out there by hand).
-// Landscape also requires a touch screen, so a short desktop window
-// never gets the phone layout.
+// Landscape: phones turned sideways (touch screen, low height) and also
+// wide desktop / tablet windows, which use the same side-by-side layout.
 $phone-portrait: "screen and (max-width: 767px) and (orientation: portrait)";
-$phone-landscape: "screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse)";
+$phone-landscape: "screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (min-width: 768px) and (orientation: landscape)";
 $phone: "#{$phone-portrait}, #{$phone-landscape}";

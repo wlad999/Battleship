@@ -109,7 +109,7 @@
     max-width: calc(100% - 24px);
     padding: 8px 14px;
     border-radius: 10px;
-    background-color: rgba(38, 61, 48, 0.92);
+    background-color: rgba(38, 61, 48, 0.8);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
     text-align: center;
     font-size: 18px;
@@ -136,5 +136,23 @@
     grid-row: 1;
     grid-column: 1 / -1;
     justify-self: center;
+    // centered a bit to the left: the right side of the row holds the
+    // "Player fleet" label and the online, sound and menu buttons
+    margin-right: 130px;
+  }
+}
+
+// Online score line under the win / lose text
+.score {
+  display: block;
+  margin-top: 6px;
+}
+
+// Desktop: room enough, the top-row buttons and title stay centered
+@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+  .turn,
+  .startButtonContainer,
+  .toBattleWrapper {
+    margin-right: 0;
   }
 }
