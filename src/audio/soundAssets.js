@@ -23,6 +23,10 @@ const soundFiles = {
   menuButton: 1,
 };
 
+// One of these ends every battle, so they are loaded in the background
+// after the short sounds
+const endSounds = ['victory', 'loss'];
+
 function connectSound(key, audio) {
   const source = audioContext.createMediaElementSource(audio);
   const gain = audioContext.createGain();
@@ -31,7 +35,8 @@ function connectSound(key, audio) {
   soundNodes[key] = { audio, source, gain };
 }
 
-function initSound(key, isLong) {
+// Calls onSettled when a short sound is ready or has failed
+function initSound(key, isLong, onSettled) {
   const path = `/sounds/${key}.mp3`;
   const audio = new Audio();
 
@@ -40,30 +45,55 @@ function initSound(key, isLong) {
     () => {
       console.warn(`Sound failed to load: ${path}`);
       delete soundNodes[key];
+      onSettled?.();
     },
     { once: true },
   );
 
   if (isLong) {
-    // Long looped sounds are most of the download: each one is loaded only
-    // when it plays for the first time
+    // Long looped sounds are most of the download: they are not loaded here,
+    // but on the first play or in the background (endSounds)
     audio.preload = 'none';
     connectSound(key, audio);
   } else {
     // Short sounds must play at once, so they are used only when loaded
     audio.preload = 'auto';
-    audio.addEventListener('canplaythrough', () => connectSound(key, audio), {
-      once: true,
-    });
+    audio.addEventListener(
+      'canplaythrough',
+      () => {
+        connectSound(key, audio);
+        onSettled?.();
+      },
+      { once: true },
+    );
   }
   audio.src = path;
+}
+
+function loadEndSounds() {
+  endSounds.forEach((name) => {
+    const audio = soundNodes[`${name}-0`]?.audio;
+    // already playing: loaded or on its way
+    if (!audio?.paused) return;
+    audio.preload = 'auto';
+    audio.load();
+  });
 }
 
 export function initSounds() {
   if (!audioContext) return;
 
+  let shortLeft = 0;
+  const onShortSettled = () => {
+    shortLeft -= 1;
+    if (shortLeft === 0) loadEndSounds();
+  };
+
   Object.entries(soundFiles).forEach(([name, count]) => {
     const isLong = Boolean(soundConfig[name]?.loop);
-    for (let i = 0; i < count; i++) initSound(`${name}-${i}`, isLong);
+    for (let i = 0; i < count; i++) {
+      if (!isLong) shortLeft += 1;
+      initSound(`${name}-${i}`, isLong, isLong ? undefined : onShortSettled);
+    }
   });
 }
