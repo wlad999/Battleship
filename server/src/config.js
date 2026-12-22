@@ -54,4 +54,15 @@ module.exports = {
   MAX_MESSAGE_BYTES: readNumber('MAX_MESSAGE_BYTES', 16 * 1024),
   // How often the server prints a stats line to the log.
   STATS_INTERVAL_MS: readNumber('STATS_INTERVAL_MS', 5 * 60_000),
+  // Optional error alerts to a private Telegram channel. Without a token and
+  // chat id the server only logs errors to the console (no alerts are sent).
+  TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || '',
+  TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID || '',
+  // Don't alert on the same error more often than this, and never send more
+  // than this many alerts per hour (so a crash loop can't flood the channel).
+  ALERT_MIN_INTERVAL_MS: readNumber('ALERT_MIN_INTERVAL_MS', 60_000),
+  ALERT_MAX_PER_HOUR: readNumber('ALERT_MAX_PER_HOUR', 20),
+  // How often to send a short usage summary (only if there was activity, and
+  // only while the instance stays awake — Render free sleeps when idle).
+  DAILY_SUMMARY_INTERVAL_MS: readNumber('DAILY_SUMMARY_INTERVAL_MS', 24 * 60 * 60_000),
 };

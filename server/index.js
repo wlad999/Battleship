@@ -5,6 +5,7 @@ const http = require('http');
 const { WebSocketServer } = require('ws');
 const config = require('./src/config');
 const lobby = require('./src/lobby');
+const alerts = require('./src/alerts');
 
 // Comma-separated list of sites allowed to connect, e.g.
 // "https://battleship-2kb1.vercel.app,http://localhost:3000". Empty = allow all.
@@ -17,6 +18,31 @@ const server = http.createServer((req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');
+    return;
+  }
+  // The browser posts client-side errors here; they are logged and alerted
+  // like server errors. Body is read as text to avoid a CORS preflight.
+  if (req.url === '/report' && req.method === 'POST') {
+    let body = '';
+    let tooBig = false;
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > 10_000) {
+        tooBig = true;
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      if (!tooBig) {
+        try {
+          alerts.reportClientError(JSON.parse(body));
+        } catch {
+          // ignore malformed reports
+        }
+      }
+      res.writeHead(204);
+      res.end();
+    });
     return;
   }
   res.writeHead(404);
@@ -124,6 +150,32 @@ const heartbeat = setInterval(() => {
   }
 }, config.HEARTBEAT_INTERVAL_MS);
 
+// A short usage summary for the shutdown and daily messages. Online only (the
+// server never sees games against the computer). "uptime" says what period the
+// numbers cover, since the counters reset whenever the instance restarts.
+function sessionSummary(title) {
+  const s = lobby.getStats();
+  const e = alerts.errorCounts();
+  const uptimeMin = Math.round((Date.now() - startedAt) / 60_000);
+  return [
+    title,
+    `peak online: ${peakOnline}`,
+    `peak games at once: ${s.peakConcurrentGames}`,
+    `players: ${s.totalPlayers}`,
+    `games: ${s.gamesPlayed}`,
+    `finished: ${s.gamesFinished}`,
+    `fled: ${s.gamesFled}`,
+    `left: ${s.gamesLeft}`,
+    `avg game: ${s.avgGameSec}s`,
+    `from queue: ${s.queueMatches}`,
+    `from invite: ${s.inviteMatches}`,
+    `nicks rejected: ${s.nicksRejected}`,
+    `errors (server): ${e.server}`,
+    `errors (client): ${e.client}`,
+    `uptime: ${uptimeMin}min`,
+  ].join('\n');
+}
+
 // A regular stats line so you can watch load in the hosting logs: how many
 // players are online now, the peak since start, games finished, and so on.
 const statsTimer = setInterval(() => {
@@ -137,6 +189,13 @@ const statsTimer = setInterval(() => {
 }, config.STATS_INTERVAL_MS);
 statsTimer.unref();
 
+// Once a day, while the instance is awake and there was some activity, send the
+// summary to Telegram so the channel slowly builds a usage history.
+const dailySummaryTimer = setInterval(() => {
+  if (totalConnections > 0) alerts.sendInfo(sessionSummary('📊 daily summary'));
+}, config.DAILY_SUMMARY_INTERVAL_MS);
+dailySummaryTimer.unref();
+
 server.listen(config.PORT, () => {
   console.log(`[server] listening on port ${config.PORT}`);
   console.log(
@@ -149,12 +208,29 @@ server.listen(config.PORT, () => {
 });
 
 // On restart/deploy tell clients the server is going away (code 1012).
+// Render sends SIGTERM before a deploy or before putting a free instance to
+// sleep, so this is also where we send a session summary — in Telegram it
+// becomes a bit of history that survives the counters being reset on sleep.
 function shutdown() {
   clearInterval(heartbeat);
   clearInterval(statsTimer);
+  clearInterval(dailySummaryTimer);
+
+  alerts.sendInfo(sessionSummary('🛑 server stopping'));
+
   for (const ws of wss.clients) ws.close(1012, 'server restart');
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 3000).unref();
+  server.close();
+  // Give the summary a moment to reach Telegram, then exit.
+  setTimeout(() => process.exit(0), 2000);
 }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
+
+// Catch-all so one unexpected error is logged and alerted instead of taking
+// the whole server (and every running game) down. The process keeps running.
+process.on('unhandledRejection', (reason) => {
+  alerts.reportServerError(reason instanceof Error ? reason : new Error(String(reason)));
+});
+process.on('uncaughtException', (err) => {
+  alerts.reportServerError(err, 'uncaughtException');
+});

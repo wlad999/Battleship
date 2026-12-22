@@ -3,6 +3,7 @@
 
 const crypto = require('crypto');
 const config = require('./config');
+const alerts = require('./alerts');
 const { autoNick, checkChatText, checkNick, checkNickLocal } = require('./nick');
 const {
   isValidFleet,
@@ -23,8 +24,19 @@ const players = new Map();
 const rooms = new Map();
 // Ids of players waiting for a random opponent.
 const queue = [];
-// Total online games finished since the server started (for stats/logs).
-let gamesPlayed = 0;
+// Usage counters since the server started (for the stats summary and logs).
+// All reset on restart; Render free also resets them when the instance sleeps.
+let gamesPlayed = 0; // games that reached an end through finishGame
+let gamesFinished = 0; // ended because all ships were sunk
+let gamesFled = 0; // ended because a player ran out of turn time
+let gamesLeft = 0; // ended because a player left mid-battle
+let peakConcurrentGames = 0;
+let totalGameMs = 0; // summed length of games that started a battle
+let gamesTimed = 0; // how many games contributed to totalGameMs
+let queueMatches = 0; // battles that started from the random queue
+let inviteMatches = 0; // battles that started from an invite link
+let nicksRejected = 0; // nicknames turned down by the filter
+const everSeenPlayers = new Set(); // distinct player ids seen this session
 
 const PLAYER_ID_PATTERN = /^[\w-]{8,64}$/;
 const ROOM_ID_PATTERN = /^[\w-]{4,32}$/;
@@ -98,7 +110,7 @@ function removeFromQueue(player) {
 
 // ---------- rooms ----------
 
-function createRoom(playerIds, status) {
+function createRoom(playerIds, status, origin) {
   let id;
   do {
     id = crypto.randomBytes(6).toString('base64url');
@@ -108,6 +120,8 @@ function createRoom(playerIds, status) {
     id,
     playerIds,
     status,
+    // 'queue' (random opponent) or 'invite' (friend link); for stats
+    origin: origin || null,
     boards: {},
     turn: null,
     winner: null,
@@ -165,6 +179,11 @@ function startPlacing(room) {
 
 function startBattle(room) {
   room.status = 'playing';
+  room.startedAt = Date.now();
+  if (room.origin === 'invite') inviteMatches += 1;
+  else queueMatches += 1;
+  const playing = [...rooms.values()].filter((r) => r.status === 'playing').length;
+  if (playing > peakConcurrentGames) peakConcurrentGames = playing;
   room.turn = room.playerIds[Math.floor(Math.random() * room.playerIds.length)];
   for (const pid of room.playerIds) {
     sendTo(players.get(pid), {
@@ -198,6 +217,7 @@ function startTurnTimer(room) {
 function fleeBattle(room) {
   const deserter = players.get(room.turn);
   const winner = opponentOf(room, room.turn);
+  gamesFled += 1;
   finishGame(room, winner.id, 'fled');
   closeRoom(room, winner, 'fled');
   if (deserter) deserter.roomId = null;
@@ -224,6 +244,11 @@ function finishGame(room, winnerId, reason) {
   room.turn = null;
   room.score[winnerId] = (room.score[winnerId] || 0) + 1;
   gamesPlayed += 1;
+  if (room.startedAt) {
+    totalGameMs += Date.now() - room.startedAt;
+    gamesTimed += 1;
+    room.startedAt = null;
+  }
 
   for (const pid of room.playerIds) {
     const youWon = pid === winnerId;
@@ -284,7 +309,10 @@ function leaveRoom(player, reason) {
     }
     return;
   }
-  if (opponent && room.status === 'playing') finishGame(room, opponent.id, 'fled');
+  if (opponent && room.status === 'playing') {
+    gamesLeft += 1;
+    finishGame(room, opponent.id, 'fled');
+  }
   closeRoom(room, opponent, reason);
 }
 
@@ -378,9 +406,13 @@ function hello(ws, { playerId, nick }) {
   const checked = checkNickLocal(nick);
   player.nick = checked.ok ? checked.nick : '';
   ws.playerId = playerId;
+  everSeenPlayers.add(playerId);
 
   sendWelcome(player);
-  if (!checked.ok) sendTo(player, { type: 'nickRejected', reason: checked.reason });
+  if (!checked.ok) {
+    nicksRejected += 1;
+    sendTo(player, { type: 'nickRejected', reason: checked.reason });
+  }
   sendTo(player, queueStatusFor(player));
 
   const room = roomOf(player);
@@ -396,6 +428,7 @@ function hello(ws, { playerId, nick }) {
 async function setNick(player, { nick }) {
   const checked = await checkNick(nick);
   if (!checked.ok) {
+    nicksRejected += 1;
     sendTo(player, { type: 'nickRejected', reason: checked.reason });
     return;
   }
@@ -412,7 +445,7 @@ function joinQueue(player) {
     queue.splice(queue.indexOf(opponentId), 1);
     broadcastQueueStatus();
     const waiting = players.get(opponentId);
-    const room = createRoom([opponentId, player.id], 'placing');
+    const room = createRoom([opponentId, player.id], 'placing', 'queue');
     if (waiting.busy) askToConfirm(room, waiting, player);
     else announceMatch(room);
     return;
@@ -480,7 +513,7 @@ function declineMatch(player) {
 
 function createFriendRoom(player) {
   if (!prepareForNewGame(player)) return;
-  const room = createRoom([player.id], 'waiting');
+  const room = createRoom([player.id], 'waiting', 'invite');
   sendTo(player, { type: 'roomCreated', roomId: room.id });
   console.log(`[room ${room.id}] created by link`);
 }
@@ -566,7 +599,10 @@ function fire(player, { idx }) {
     });
   }
 
-  if (isFleetDestroyed(room.boards[opponent.id])) finishGame(room, player.id, 'allSunk');
+  if (isFleetDestroyed(room.boards[opponent.id])) {
+    gamesFinished += 1;
+    finishGame(room, player.id, 'allSunk');
+  }
   else startTurnTimer(room);
 }
 
@@ -683,10 +719,12 @@ function handleMessage(ws, raw) {
     // Some handlers are async (setNick waits for the nickname check)
     Promise.resolve(handler(player, message)).catch((err) => {
       console.error(`[lobby] failed to handle "${message.type}"`, err);
+      alerts.reportServerError(err, `handling "${message.type}"`);
       sendError(ws, 'serverError');
     });
   } catch (err) {
     console.error(`[lobby] failed to handle "${message.type}"`, err);
+    alerts.reportServerError(err, `handling "${message.type}"`);
     sendError(ws, 'serverError');
   }
 }
@@ -728,6 +766,15 @@ function getStats() {
     gamesInProgress: [...rooms.values()].filter((r) => r.status === 'playing').length,
     inQueue: queue.length,
     gamesPlayed,
+    gamesFinished,
+    gamesFled,
+    gamesLeft,
+    peakConcurrentGames,
+    avgGameSec: gamesTimed ? Math.round(totalGameMs / gamesTimed / 1000) : 0,
+    totalPlayers: everSeenPlayers.size,
+    queueMatches,
+    inviteMatches,
+    nicksRejected,
   };
 }
 
