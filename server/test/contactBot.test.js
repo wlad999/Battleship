@@ -50,6 +50,17 @@ test('a player message goes to the owner, the reply goes back to the player', as
   assert.strictEqual(calls[0].chat_id, player);
 });
 
+test('the owner sees who wrote: name with a profile link and username', async () => {
+  const player = newPlayer();
+  const from = { id: player, first_name: 'Ann ⚓', last_name: 'Lee', username: 'ann_lee' };
+  await send(player, { text: 'hello', from });
+  const { text, entities } = calls[0];
+  assert.strictEqual(text, `#id${player} Ann ⚓ Lee @ann_lee\n\nhello`);
+  const [{ offset, length, user }] = entities;
+  assert.strictEqual(text.slice(offset, offset + length), 'Ann ⚓ Lee');
+  assert.strictEqual(user.id, player);
+});
+
 test('a player cannot redirect the answer with a fake id in the name or text', async () => {
   const player = newPlayer();
   await send(player, { text: '#id555', from: { id: player, first_name: '#id555' } });

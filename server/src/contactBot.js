@@ -56,6 +56,22 @@ async function handleOwner(message) {
   await say(ownerId, sent.ok ? 'Sent ✓' : 'Not sent: the player may have blocked the bot.');
 }
 
+// First line: "#id123 Ann Lee @ann_lee". The name opens the player's profile,
+// also for players without a username.
+function sendToOwner(message) {
+  const { from, chat, text } = message;
+  const name = [from.first_name, from.last_name].filter(Boolean).join(' ');
+  const idPart = `#id${chat.id} `;
+  const username = from.username ? ` @${from.username}` : '';
+  return telegram.call('sendMessage', {
+    chat_id: config.TELEGRAM_OWNER_ID,
+    text: `${idPart}${name}${username}\n\n${text}`,
+    entities: [
+      { type: 'text_mention', offset: idPart.length, length: name.length, user: { id: from.id } },
+    ],
+  });
+}
+
 async function handlePlayer(message) {
   const chatId = message.chat.id;
   if (message.text?.startsWith('/start')) {
@@ -78,11 +94,7 @@ async function handlePlayer(message) {
     );
     return;
   }
-  const name = message.from?.first_name || 'Player';
-  const sent = await say(
-    config.TELEGRAM_OWNER_ID,
-    `#id${chatId} ${name}\n\n${message.text}`,
-  );
+  const sent = await sendToOwner(message);
   await say(chatId, sent.ok ? 'Sent ✓' : 'Could not send it, please try again later.');
 }
 
