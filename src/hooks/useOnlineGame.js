@@ -11,6 +11,8 @@ import { useOpponentPresence } from './online/useOpponentPresence';
 import { useProfile } from './online/useProfile';
 import { useQueue } from './online/useQueue';
 import { useServerConnection } from './online/useServerConnection';
+import { useShipPlacement } from './online/useShipPlacement';
+import { useLatest } from './useLatest';
 
 // Online game. Puts the parts together (each part: its own server
 // messages and its own buttons) and keeps the state they share:
@@ -18,10 +20,7 @@ import { useServerConnection } from './online/useServerConnection';
 export function useOnlineGame({ gameState, setGameState }) {
   const [online, setOnline] = useState(initialOnline);
   // Latest value for callbacks and socket handlers
-  const onlineRef = useRef(online);
-  useEffect(() => {
-    onlineRef.current = online;
-  });
+  const onlineRef = useLatest(online);
 
   // A notice set without noticeTransient stays until closed
   const updateOnline = useCallback((changes) => {
@@ -56,7 +55,7 @@ export function useOnlineGame({ gameState, setGameState }) {
   const leaveRoom = useCallback(() => {
     if (!send({ type: 'leave' }))
       leftRoomRef.current = onlineRef.current.roomId;
-  }, [send]);
+  }, [send, onlineRef]);
 
   const { attention, signalMatch } = useMatchSignal();
   const { closeNotice } = useNotice({ online, updateOnline });
@@ -81,14 +80,22 @@ export function useOnlineGame({ gameState, setGameState }) {
     send,
     leaveRoom,
     leftRoomRef,
-    online,
     gameState,
     setGameState,
     setOnline,
     updateOnline,
     backToCpu,
+  });
+  const placement = useShipPlacement({
+    send,
+    online,
+    gameState,
+    setGameState,
+    setOnline,
+    updateOnline,
     signalMatch,
     takeInvited: invite.takeInvited,
+    resetBattle: battle.resetBattle,
   });
   const presence = useOpponentPresence({
     updateOnline,
@@ -97,7 +104,7 @@ export function useOnlineGame({ gameState, setGameState }) {
   });
 
   // In this order when several parts handle the same message
-  const parts = [profile, battle, invite, queue, presence];
+  const parts = [profile, battle, placement, invite, queue, presence];
   useEffect(() => {
     handleMessageRef.current = (msg) => {
       const current = onlineRef.current;
@@ -128,7 +135,7 @@ export function useOnlineGame({ gameState, setGameState }) {
     leaveQueue: queue.leaveQueue,
     acceptMatch: queue.acceptMatch,
     declineMatch: queue.declineMatch,
-    ready: battle.ready,
+    ready: placement.ready,
     shoot: battle.shoot,
     rematch: battle.rematch,
     leave: battle.leave,

@@ -1,10 +1,12 @@
 // Usage counters since the server started (for the stats summary and logs).
 // All reset on restart; Render free also resets them when the instance sleeps.
 
-const { players, rooms } = require('./state');
+const { rooms } = require('./state');
 const { queue } = require('./queue');
 
 const counters = {
+  connections: 0, // all connections, also the closed ones
+  peakOnline: 0,
   gamesPlayed: 0, // games that reached an end through finishGame
   gamesFinished: 0, // ended because all ships were sunk
   gamesFled: 0, // ended because a player ran out of turn time
@@ -20,7 +22,8 @@ const everSeenPlayers = new Set(); // distinct player ids seen this session
 
 function getStats() {
   return {
-    playersOnline: [...players.values()].filter((p) => p.ws).length,
+    connections: counters.connections,
+    peakOnline: counters.peakOnline,
     rooms: rooms.size,
     gamesInProgress: [...rooms.values()].filter((r) => r.status === 'playing').length,
     inQueue: queue.length,

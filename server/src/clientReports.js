@@ -3,6 +3,7 @@
 // a few reports: one person cannot fill the log or cause a false error spike.
 
 const config = require('./config');
+const { isOriginAllowed, clientIp } = require('./access');
 const alerts = require('./alerts');
 
 const MAX_BODY_BYTES = 10_000;
@@ -27,12 +28,12 @@ function answer(res, status) {
   res.end();
 }
 
-function handleReport(req, res, { ip, originAllowed }) {
-  if (!originAllowed) {
+function handleReport(req, res) {
+  if (!isOriginAllowed(req.headers.origin)) {
     answer(res, 403);
     return;
   }
-  if (isOverLimit(ip)) {
+  if (isOverLimit(clientIp(req))) {
     answer(res, 429);
     return;
   }

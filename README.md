@@ -56,8 +56,8 @@ src/                      Next.js client
   state/ utils/           helpers
 
 server/                   WebSocket multiplayer server (own package.json)
-  index.js                HTTP + WebSocket entry, connection limits, heartbeat
-  src/                    lobby, matchmaking, rooms, battle, chat, stats, Telegram bot, ...
+  index.js                starts and stops the server
+  src/                    connections, lobby, matchmaking, rooms, battle, stats, Telegram bot, ...
   test/                   server tests (Node built-in test runner)
 
 e2e/                      browser tests of online play (Playwright)

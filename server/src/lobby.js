@@ -18,7 +18,7 @@ const {
   waitForReturn,
 } = require('./matchmaking');
 const { chat } = require('./chat');
-const { counters, everSeenPlayers, getStats } = require('./stats');
+const { counters, everSeenPlayers } = require('./stats');
 
 const PLAYER_ID_PATTERN = /^[\w-]{8,64}$/;
 
@@ -180,4 +180,4 @@ function handleDisconnect(ws) {
   waitForReturn(player, roomOf(player));
 }
 
-module.exports = { handleMessage, handleDisconnect, getStats };
+module.exports = { handleMessage, handleDisconnect };
