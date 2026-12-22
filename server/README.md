@@ -37,6 +37,7 @@ npm test        # unit tests + real games with two test clients
 | `MAX_CONNECTIONS` | 1000 | Max open connections on the whole server |
 | `MAX_CONNECTIONS_PER_IP` | 30 | Max open connections from one IP |
 | `MAX_MESSAGES_PER_SECOND` | 20 | More messages in one second close the connection |
+| `MAX_REPORTS_PER_IP` | 5 | Client error reports (`POST /report`) accepted from one IP in 5 minutes |
 | `HELLO_TIMEOUT_MS` | 10000 | A connection without "hello" in this time is closed |
 | `CLIENT_IP_HEADER` | true-client-ip | Header with the real player IP behind the proxy (Cloudflare on Render) |
 | `TELEGRAM_BOT_TOKEN` | empty = off | Telegram bot for error alerts and the contact bot |

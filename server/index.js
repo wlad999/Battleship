@@ -6,6 +6,7 @@ const { WebSocketServer } = require('ws');
 const config = require('./src/config');
 const lobby = require('./src/lobby');
 const alerts = require('./src/alerts');
+const { handleReport } = require('./src/clientReports');
 const contactBot = require('./src/contactBot');
 const telegram = require('./src/telegram');
 
@@ -15,6 +16,10 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+function isOriginAllowed(origin) {
+  return !allowedOrigins.length || allowedOrigins.includes(origin);
+}
 
 async function handleTelegramRequest(req, res) {
   const isFromTelegram =
@@ -43,28 +48,10 @@ const server = http.createServer((req, res) => {
     res.end('ok');
     return;
   }
-  // The browser posts client-side errors here; they are logged and alerted
-  // like server errors. Body is read as text to avoid a CORS preflight.
   if (req.url === '/report' && req.method === 'POST') {
-    let body = '';
-    let tooBig = false;
-    req.on('data', (chunk) => {
-      body += chunk;
-      if (body.length > 10_000) {
-        tooBig = true;
-        req.destroy();
-      }
-    });
-    req.on('end', () => {
-      if (!tooBig) {
-        try {
-          alerts.reportClientError(JSON.parse(body));
-        } catch {
-          // ignore malformed reports
-        }
-      }
-      res.writeHead(204);
-      res.end();
+    handleReport(req, res, {
+      ip: clientIp(req),
+      originAllowed: isOriginAllowed(req.headers.origin),
     });
     return;
   }
@@ -107,7 +94,7 @@ wss.on('connection', (ws, req) => {
   ws.on('error', (err) => console.error('[ws] connection error:', err.message));
 
   const { origin } = req.headers;
-  if (allowedOrigins.length && !allowedOrigins.includes(origin)) {
+  if (!isOriginAllowed(origin)) {
     console.warn(`[reject] origin not allowed: ${origin}`);
     ws.close(1008, 'origin not allowed');
     return;

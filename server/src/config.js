@@ -71,6 +71,9 @@ module.exports = {
   // Telegram alert with the count is sent (and not repeated for one window).
   ERROR_BURST_THRESHOLD: readNumber('ERROR_BURST_THRESHOLD', 10),
   ERROR_BURST_WINDOW_MS: readNumber('ERROR_BURST_WINDOW_MS', 5 * 60_000),
+  // Client error reports accepted from one IP address within the same window.
+  // Lower than the threshold, so one person alone cannot cause an alert.
+  MAX_REPORTS_PER_IP: readNumber('MAX_REPORTS_PER_IP', 5),
   // How often to send a short usage summary (only if there was activity, and
   // only while the instance stays awake — Render free sleeps when idle).
   DAILY_SUMMARY_INTERVAL_MS: readNumber('DAILY_SUMMARY_INTERVAL_MS', 24 * 60 * 60_000),
