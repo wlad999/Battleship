@@ -27,21 +27,24 @@ function stateWithEnemyShip() {
 
 describe('playerShoot', () => {
   it('a miss passes the turn to the CPU', () => {
-    const out = playerShoot(stateWithEnemyShip(), 50);
+    const { changes: out, result } = playerShoot(stateWithEnemyShip(), 50);
+    expect(result).toBe('miss');
     expect(out.isPlayerTurn).toBe(false);
     expect(out[ENEMY].battleField[50].targeted).toBe(true);
     expect(out[ENEMY].lastHitId).toBe(50);
   });
 
   it('a hit keeps the turn with the player', () => {
-    const out = playerShoot(stateWithEnemyShip(), 0);
+    const { changes: out, result } = playerShoot(stateWithEnemyShip(), 0);
+    expect(result).toBe('hit');
     expect(out.isPlayerTurn).toBe(true);
     expect(out[ENEMY].shipsStatus['2-1'].isDestroyed).toBe(false);
   });
 
   it('the last hit sinks the ship and keeps the turn', () => {
-    const afterFirst = playerShoot(stateWithEnemyShip(), 0);
-    const out = playerShoot(afterFirst, 1);
+    const { changes: afterFirst } = playerShoot(stateWithEnemyShip(), 0);
+    const { changes: out, result } = playerShoot(afterFirst, 1);
+    expect(result).toBe('sunk');
     expect(out.isPlayerTurn).toBe(true);
     expect(out[ENEMY].shipsStatus['2-1'].isDestroyed).toBe(true);
   });

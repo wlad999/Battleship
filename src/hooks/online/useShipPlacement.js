@@ -54,13 +54,14 @@ export function useShipPlacement({
   const handlers = {
     matchFound(msg, current) {
       const opponentNick = msg.opponentNick || ENEMY;
+      const invited = takeInvited();
+      startOnlineSetup();
+      // After the setup: it stops all sounds, the signal has to stay
       signalMatch(
         current.phase === 'hosting'
           ? `⚓ ${opponentNick} joined!`
           : '⚓ Opponent found!',
       );
-      const invited = takeInvited();
-      startOnlineSetup();
       setOnline({
         ...initialOnline,
         phase: 'placing',

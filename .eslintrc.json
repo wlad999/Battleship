@@ -19,7 +19,7 @@
     "react/jsx-uses-react": "off",
     "prefer-const": "warn",
     "eqeqeq": ["error", "always"],
-    "react-hooks/exhaustive-deps": "off",
+    "react-hooks/exhaustive-deps": "error",
     "unused-imports/no-unused-imports": "error",
     "import/order": [
       "error",

@@ -13,6 +13,8 @@ function playPlayerShotSounds(result) {
   }
 }
 
+// The player's shot at the CPU's fleet. Pure: no sounds.
+// changes: what the shot changes in gameState
 function playerShoot(gameState, idx) {
   const {
     [ENEMY]: { battleField, shipsStatus },
@@ -24,15 +26,16 @@ function playerShoot(gameState, idx) {
     : shipsStatus;
   let result = 'miss';
   if (shipId) result = updatedShipsStatus[shipId].isDestroyed ? 'sunk' : 'hit';
-  playPlayerShotSounds(result);
   return {
-    ...gameState,
-    [ENEMY]: {
-      battleField: updatedBattleField,
-      shipsStatus: updatedShipsStatus,
-      lastHitId: idx,
+    result,
+    changes: {
+      [ENEMY]: {
+        battleField: updatedBattleField,
+        shipsStatus: updatedShipsStatus,
+        lastHitId: idx,
+      },
+      isPlayerTurn: !!shipId,
     },
-    isPlayerTurn: !!shipId,
   };
 }
 

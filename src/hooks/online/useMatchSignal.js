@@ -2,14 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { playSound } from '@/audio/soundManager';
 
-// Opponent found: horn sound (no file yet: plays nothing until a 'horn'
-// sound is added to soundAssets) and, if the player looks at another tab,
+// Opponent found: a sonar ping and, if the player looks at another tab,
 // a blinking tab title (attention, shown by useTabSignal) until they come back
 export function useMatchSignal() {
   const [attention, setAttention] = useState(null);
 
   const signalMatch = useCallback((title) => {
-    playSound('horn');
+    playSound('sonar');
     if (document.visibilityState !== 'visible' || !document.hasFocus()) {
       setAttention(title);
     }

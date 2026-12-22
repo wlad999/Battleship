@@ -16,7 +16,7 @@ function FireDelayPanel({ onSetGameState, shootDelay, started }) {
         onSetGameState((prev) => ({ ...prev, shootDelay: savedDelay }));
       }
     }
-  }, [started]);
+  }, [started, onSetGameState]);
 
   const handleDelaySelect = (value) => {
     playSound('delayButton-0');

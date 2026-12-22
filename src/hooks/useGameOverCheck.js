@@ -4,13 +4,14 @@ import { ENEMY, MODE_ONLINE, PLAYER } from '@/constants';
 import { isGameOver } from '@/gameLogic';
 
 export function useGameOverCheck({ gameState, setGameState }) {
+  const { mode } = gameState;
   const { battleField: enemyField, shipsStatus: enemyShips } = gameState[ENEMY];
   const { battleField: playerField, shipsStatus: playerShips } =
     gameState[PLAYER];
 
   useEffect(() => {
     // Online: the server says who won
-    if (gameState.mode === MODE_ONLINE) return;
+    if (mode === MODE_ONLINE) return;
 
     let winner = null;
     // all enemy ships destroyed -> player wins
@@ -26,5 +27,5 @@ export function useGameOverCheck({ gameState, setGameState }) {
         winner,
       }));
     }
-  }, [enemyField, enemyShips, playerField, playerShips]);
+  }, [mode, enemyField, enemyShips, playerField, playerShips, setGameState]);
 }

@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
 
 import { ENEMY, MODE_ONLINE, PLAYER } from '@/constants';
-import { playerShoot } from '@/gameLogic';
+import { playPlayerShotSounds, playerShoot } from '@/gameLogic';
 
 import { useAutoPlaceShips } from './useAutoPlaceShips';
+import { useLatest } from './useLatest';
 
 export function useFieldLogic({
   isPlayer = false,
@@ -27,6 +28,7 @@ export function useFieldLogic({
     mode,
   });
 
+  const stateRef = useLatest(gameState);
   const handleClick = useCallback(
     (idx) => {
       if (isPlayer) return;
@@ -36,21 +38,20 @@ export function useFieldLogic({
         return;
       }
 
-      setGameState((prevGameState) => {
-        const { battleField: prevBattleField } = prevGameState[fieldKey];
-
-        if (
-          !prevGameState.isPlayerTurn ||
-          !prevGameState.started ||
-          prevGameState.winner ||
-          prevBattleField[idx].targeted
-        ) {
-          return prevGameState;
-        }
-        return playerShoot(prevGameState, idx);
-      });
+      const state = stateRef.current;
+      if (
+        !state.isPlayerTurn ||
+        !state.started ||
+        state.winner ||
+        state[ENEMY].battleField[idx].targeted
+      ) {
+        return;
+      }
+      const { changes, result } = playerShoot(state, idx);
+      playPlayerShotSounds(result);
+      setGameState((prev) => ({ ...prev, ...changes }));
     },
-    [isPlayer, fieldKey, setGameState, mode, onlineShoot],
+    [isPlayer, setGameState, mode, onlineShoot, stateRef],
   );
 
   return {
