@@ -29,7 +29,7 @@ src/                      Next.js client
 
 server/                   WebSocket multiplayer server (own package.json)
   index.js                HTTP + WebSocket entry, connection limits, heartbeat
-  src/                    config, lobby/rooms/queue, board, nickname filter
+  src/                    lobby, matchmaking, rooms, battle, chat, stats, Telegram bot, ...
   test/                   server tests (Node built-in test runner)
 
 .github/workflows/ci.yml  CI: lint, tests and build on every push and PR
