@@ -38,7 +38,7 @@
  * its fleet status are placed straight into these grid areas.
  * Same queries as src/app/styles/_breakpoints.scss.
  */
-@media screen and (max-width: 767px) and (orientation: portrait) {
+@media screen and (orientation: portrait) {
   .container {
     /* enemy field: full width; own field: whatever height is left */
     --fe: min(450px, 100vw - 16px);
@@ -94,15 +94,35 @@
   }
 }
 
+/* The same on a computer or a tablet: the window can be low, so both fields
+   share its height (57% / 43%) and the page never needs a scroll. The page
+   is centered and as wide as the enemy field. */
+@media screen and (orientation: portrait) and (min-width: 768px),
+  screen and (orientation: portrait) and (pointer: fine) {
+  .container {
+    --free: calc(100svh - 114px);
+    --fe: min(450px, 100vw - 16px, var(--free) * 0.57);
+    /* the last one leaves room for the two status columns */
+    --fp: min(var(--free) - var(--fe), var(--fe) * 0.75, var(--fe) - 94px);
+    /* 330px: the top row buttons must fit next to each other */
+    max-width: max(var(--fe) + 16px, 330px);
+    margin: 0 auto;
+    /* page color around the centered page, to the window edges */
+    box-shadow: 0 0 0 100vmax #3c5c4a;
+  }
+}
+
 /* The status panel and tap target only exist in phone portrait */
 .statusPanel,
 .statusSpot {
-  @media not screen and (max-width: 767px) and (orientation: portrait) {
-    display: none;
+  display: none;
+  @media screen and (orientation: portrait) {
+    display: block;
   }
 }
 
 @media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse),
+  screen and (pointer: fine) and (orientation: landscape),
   screen and (min-width: 768px) and (orientation: landscape) {
   .container {
     /* both fields as tall as the screen allows, statuses in the middle */
@@ -127,16 +147,22 @@
 
 /* Desktop / tablet (same side-by-side layout as a landscape phone):
    the page is centered and no wider than the two fields plus the
-   statuses between them; rows do not stretch to the window height */
-@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+   statuses between them, side by side; rows do not stretch to the window
+   height */
+@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape),
+  screen and (pointer: fine) and (orientation: landscape) {
   .container {
     /* 28px more above the top row than on phones: room for the messages
        over the enemy field (.battle in onlinePanel) */
     --f: min(450px, 100svh - 78px, (100vw - 158px) / 2);
     padding-top: 36px;
-    max-width: calc(2 * var(--f) + 320px);
+    max-width: calc(2 * var(--f) + 290px);
     margin: 0 auto;
-    grid-template-rows: 28px auto auto;
+    grid-template-columns: var(--f) 1fr 1fr var(--f);
+    grid-template-rows: 28px auto;
+    grid-template-areas:
+      'eLabel . . pLabel'
+      'eField eStat pStat pField';
     align-content: start;
     /* page color around the centered page, to the window edges */
     box-shadow: 0 0 0 100vmax #3c5c4a;

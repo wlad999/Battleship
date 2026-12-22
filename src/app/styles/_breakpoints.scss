@@ -2,6 +2,10 @@
 // (plain CSS, so the same queries are written out there by hand).
 // Landscape: phones turned sideways (touch screen, low height) and also
 // wide desktop / tablet windows, which use the same side-by-side layout.
-$phone-portrait: 'screen and (max-width: 767px) and (orientation: portrait)';
-$phone-landscape: 'screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (min-width: 768px) and (orientation: landscape)';
+// Portrait (enemy field on top, own field below): phones, and on a computer
+// a window that is taller than wide.
+$phone-portrait: 'screen and (orientation: portrait)';
+$phone-landscape: 'screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (pointer: fine) and (orientation: landscape), screen and (min-width: 768px) and (orientation: landscape)';
 $phone: '#{$phone-portrait}, #{$phone-landscape}';
+// Side by side on a computer or a tablet; comes after $phone and adjusts it
+$desktop: 'screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape), screen and (pointer: fine) and (orientation: landscape)';

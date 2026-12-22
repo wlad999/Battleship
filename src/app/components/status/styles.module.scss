@@ -131,32 +131,21 @@
   }
 }
 
-// Desktop / tablet (landscape layout with room to spare): each status is
-// rows 4 / 3 3 / 2 2 2 / 1 1 1 1, all pressed to the enemy field edge
-@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+// Desktop / tablet (landscape layout with room to spare): the two statuses
+// stand side by side between the fields, bigger than on phones
+@media #{$desktop} {
   .status {
-    --c: 30px;
-    // the pyramid block stands right next to the enemy field
-    container-type: normal;
-    justify-self: start;
-    width: fit-content;
+    --c: min(30px, 25cqi);
   }
 
   .title {
-    text-align: start;
     font-size: 13px;
     line-height: 20px;
     margin-bottom: 4px;
   }
 
-  .statusContainer {
-    align-items: flex-start;
-  }
-
-  .group {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    margin: 0 0 4px;
+  // The narrow column only fits "Enemy" / "Player"
+  .titleSuffix {
+    display: none;
   }
 }

@@ -137,6 +137,15 @@
   }
 }
 
+// Low window on a computer: the page is narrower, the buttons too
+@media screen and (orientation: portrait) and (pointer: fine) and (max-height: 700px) {
+  .button {
+    padding: 0 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
 @media #{$phone-landscape} {
   .turn,
   .startButtonContainer,
@@ -157,7 +166,7 @@
 }
 
 // Desktop: room enough, the top-row buttons and title stay centered
-@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+@media #{$desktop} {
   .turn,
   .startButtonContainer,
   .toBattleWrapper {

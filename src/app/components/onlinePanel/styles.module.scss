@@ -120,7 +120,7 @@
 
 // Desktop, during a battle: every message stands above the enemy field,
 // right of its label, so all cells stay free for shots
-@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+@media #{$desktop} {
   .battle {
     grid-area: eLabel;
     // long messages grow up, into the free space above the top row

@@ -161,6 +161,15 @@
   }
 }
 
+// Tall window on a computer / tablet: the page is centered, so the buttons
+// stay at its right edge
+@media screen and (orientation: portrait) and (min-width: 768px),
+  screen and (orientation: portrait) and (pointer: fine) {
+  .wrapper {
+    position: absolute;
+  }
+}
+
 // Landscape phones: no room under the buttons (the player field starts
 // right there), so "online" stands left of the sound and menu buttons
 @media #{$phone-landscape} {
@@ -181,7 +190,7 @@
 
 // Desktop: the page is centered, so the buttons stay at its right edge
 // (over the player field) instead of the window corner
-@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+@media #{$desktop} {
   .wrapper {
     position: absolute;
     top: 28px; // in line with the top row (see .container in page.module.css)

@@ -23,11 +23,14 @@ const LAST_IDX = FIELD_SIZE - 1;
 
 const MAX_PLACEMENT_ATTEMPTS = 50;
 
-// Same as $phone-portrait in src/app/styles/_breakpoints.scss
+// Where a tap enlarges the small own field: $phone-portrait in
+// src/app/styles/_breakpoints.scss up to 767px wide, on wider screens the
+// field is large enough
 const PHONE_PORTRAIT_QUERY =
   'screen and (max-width: 767px) and (orientation: portrait)';
 // Same as $phone (portrait or landscape) in _breakpoints.scss
-const PHONE_QUERY = `${PHONE_PORTRAIT_QUERY}, screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (min-width: 768px) and (orientation: landscape)`;
+const PHONE_QUERY =
+  'screen and (orientation: portrait), screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (pointer: fine) and (orientation: landscape), screen and (min-width: 768px) and (orientation: landscape)';
 // What is enlarged in phone portrait: zoom state { target, covers } or null
 const ZOOM_FIELD = 'field';
 const ZOOM_STATUS = 'status';

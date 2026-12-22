@@ -139,3 +139,10 @@
     width: var(--f);
   }
 }
+
+// Small window on a computer: no room for the label between the buttons
+@media screen and (max-width: 767px) and (pointer: fine) and (orientation: landscape) {
+  .player h3 {
+    display: none;
+  }
+}
