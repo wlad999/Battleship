@@ -9,7 +9,6 @@ const config = require('./config');
 const telegram = require('./telegram');
 
 const PLAYER_ID = /^#id(\d+)/;
-const MAX_TEXT_LENGTH = 3900; // Telegram allows 4096, the rest is for the header
 const MINUTE_MS = 60_000;
 
 // Messages per player in the current minute
@@ -26,7 +25,7 @@ function isRepeated(updateId) {
   return false;
 }
 
-function isTooOften(chatId) {
+function countMessage(chatId) {
   const now = Date.now();
   if (now - minuteStart >= MINUTE_MS) {
     minuteStart = now;
@@ -34,7 +33,7 @@ function isTooOften(chatId) {
   }
   const count = (sentThisMinute.get(chatId) || 0) + 1;
   sentThisMinute.set(chatId, count);
-  return count > config.CONTACT_MAX_PER_MINUTE;
+  return count;
 }
 
 function say(chatId, text) {
@@ -60,17 +59,29 @@ async function handleOwner(message) {
 async function handlePlayer(message) {
   const chatId = message.chat.id;
   if (message.text?.startsWith('/start')) {
-    await say(chatId, 'Hi! Write your message here, and the author of Battleship will answer you.');
+    await say(
+      chatId,
+      'Hi! Write your message here, and the author of Battleship will answer you.\n\n' +
+        `Text only, up to ${config.CONTACT_MAX_LENGTH} characters, ` +
+        `${config.CONTACT_MAX_PER_MINUTE} messages per minute.`,
+    );
     return;
   }
   if (!message.text) {
     await say(chatId, 'Please send text only.');
     return;
   }
+  if (message.text.length > config.CONTACT_MAX_LENGTH) {
+    await say(
+      chatId,
+      `Not sent: the message is too long (${message.text.length} characters, the limit is ${config.CONTACT_MAX_LENGTH}).`,
+    );
+    return;
+  }
   const name = message.from?.first_name || 'Player';
   const sent = await say(
     config.TELEGRAM_OWNER_ID,
-    `#id${chatId} ${name}\n\n${message.text.slice(0, MAX_TEXT_LENGTH)}`,
+    `#id${chatId} ${name}\n\n${message.text}`,
   );
   await say(chatId, sent.ok ? 'Sent ✓' : 'Could not send it, please try again later.');
 }
@@ -81,7 +92,17 @@ async function handleUpdate(update) {
 
   const chatId = message.chat.id;
   const isOwner = String(chatId) === config.TELEGRAM_OWNER_ID;
-  if (!isOwner && isTooOften(chatId)) return;
+  if (!isOwner) {
+    const extra = countMessage(chatId) - config.CONTACT_MAX_PER_MINUTE;
+    // Say it once, then stay silent until the minute is over
+    if (extra === 1) {
+      await say(
+        chatId,
+        `Not sent: the limit is ${config.CONTACT_MAX_PER_MINUTE} messages per minute. Please wait a minute and send it again.`,
+      );
+    }
+    if (extra > 0) return;
+  }
 
   // Setup helper: shows the number to put into TELEGRAM_OWNER_ID
   if (message.text === '/id') await say(chatId, `Your id: ${chatId}`);

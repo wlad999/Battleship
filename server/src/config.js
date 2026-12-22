@@ -63,6 +63,8 @@ module.exports = {
   TELEGRAM_OWNER_ID: process.env.TELEGRAM_OWNER_ID || '',
   // Messages one player can send to the contact bot per minute.
   CONTACT_MAX_PER_MINUTE: readNumber('CONTACT_MAX_PER_MINUTE', 5),
+  // Longest message a player can send to the contact bot (about 8 lines).
+  CONTACT_MAX_LENGTH: readNumber('CONTACT_MAX_LENGTH', 500),
   // Public address of this server; Render sets it itself.
   PUBLIC_URL: process.env.RENDER_EXTERNAL_URL || '',
   // Error spike alert: if this many errors happen within the window, one

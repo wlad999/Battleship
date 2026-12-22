@@ -43,6 +43,7 @@ npm test        # unit tests + real games with two test clients
 | `TELEGRAM_CHAT_ID` | empty = off | Private channel for error alerts and usage summaries |
 | `TELEGRAM_OWNER_ID` | empty = off | Who gets players' messages from the contact bot; send `/id` to the bot to see yours |
 | `CONTACT_MAX_PER_MINUTE` | 5 | Messages one player can send to the contact bot per minute |
+| `CONTACT_MAX_LENGTH` | 500 | Max length of a player's message to the contact bot |
 | `GEMINI_API_KEY` | empty = off | Google AI Studio key; turns on the Gemini nickname check (any language) |
 | `GEMINI_MODEL` | gemini-2.5-flash-lite | Gemini model for the nickname check |
 | `GEMINI_TIMEOUT_MS` | 2000 | Wait for Gemini; after it the nickname is accepted |

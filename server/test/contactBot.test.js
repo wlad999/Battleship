@@ -83,11 +83,26 @@ test('a repeated update is handled once', async () => {
   assert.strictEqual(calls.length, count);
 });
 
-test('too many messages from one player are dropped', async () => {
+test('too many messages from one player are dropped, and the player is told once', async () => {
   const player = newPlayer();
   for (let i = 0; i < config.CONTACT_MAX_PER_MINUTE + 3; i += 1) await send(player, { text: 'spam' });
   const toOwner = calls.filter((c) => c.chat_id === String(OWNER));
   assert.strictEqual(toOwner.length, config.CONTACT_MAX_PER_MINUTE);
+  const warnings = calls.filter((c) => /limit is 5 messages per minute/.test(c.text));
+  assert.strictEqual(warnings.length, 1);
+  assert.strictEqual(warnings[0].chat_id, player);
+});
+
+test('a message over the length limit is not sent, and the player is told why', async () => {
+  const player = newPlayer();
+  await send(player, { text: 'x'.repeat(config.CONTACT_MAX_LENGTH + 1) });
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].chat_id, player);
+  assert.match(calls[0].text, /too long/);
+
+  calls = [];
+  await send(player, { text: 'x'.repeat(config.CONTACT_MAX_LENGTH) });
+  assert.strictEqual(calls[0].chat_id, String(OWNER));
 });
 
 test('without an owner id the bot only tells the id', async () => {
