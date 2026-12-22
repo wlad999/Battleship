@@ -1,33 +1,23 @@
-// Error alerts to a private Telegram channel. Every error is still logged to
-// the console; if a bot token and chat id are set, a short message is also
-// sent to Telegram. Throttled so a crash loop can never flood the channel.
-// Nothing personal is ever sent: only the error type, stack, source and path.
+// Error handling for the server. Every error is always logged to the console
+// (visible in the Render dashboard). Telegram is used only for errors, and
+// only in two cases, so the channel never gets a message per error:
+//   1. a spike — when many errors happen in a short window, one alert with
+//      the count is sent right away;
+//   2. the totals are part of the usage summary sent once a day and when the
+//      server stops (see sendInfo, called from index.js).
+// Nothing personal is ever sent: only the error type, source and path.
 
 const https = require('https');
 const config = require('./config');
-
-// When each error signature was last sent, and how many were sent this hour.
-const lastSentBySignature = new Map();
-let sentThisHour = 0;
-let hourStart = Date.now();
 
 // Totals for the stats summary (counted even when no Telegram token is set).
 let serverErrors = 0;
 let clientErrors = 0;
 
-function shouldSkip(signature) {
-  const now = Date.now();
-  if (now - hourStart > 3_600_000) {
-    hourStart = now;
-    sentThisHour = 0;
-  }
-  if (sentThisHour >= config.ALERT_MAX_PER_HOUR) return true;
-  const last = lastSentBySignature.get(signature) || 0;
-  if (now - last < config.ALERT_MIN_INTERVAL_MS) return true;
-  lastSentBySignature.set(signature, now);
-  sentThisHour += 1;
-  return false;
-}
+// Spike detection: timestamps of recent errors, and a cooldown so one spike
+// does not send a stream of alerts.
+let recentErrorTimes = [];
+let spikeCooldownUntil = 0;
 
 function sendToTelegram(text) {
   const token = config.TELEGRAM_BOT_TOKEN;
@@ -57,32 +47,45 @@ function sendToTelegram(text) {
   req.end(body);
 }
 
+// Called on every error. Keeps a window of recent error times and sends a
+// single Telegram alert when they cross the spike threshold.
+function checkSpike() {
+  const now = Date.now();
+  const windowStart = now - config.ERROR_BURST_WINDOW_MS;
+  recentErrorTimes = recentErrorTimes.filter((t) => t >= windowStart);
+  recentErrorTimes.push(now);
+
+  if (recentErrorTimes.length >= config.ERROR_BURST_THRESHOLD && now >= spikeCooldownUntil) {
+    const count = recentErrorTimes.length;
+    const minutes = Math.round(config.ERROR_BURST_WINDOW_MS / 60_000);
+    sendToTelegram(`⚠ error spike: ${count} errors in the last ${minutes} min`);
+    // Don't send another spike alert for one more window.
+    spikeCooldownUntil = now + config.ERROR_BURST_WINDOW_MS;
+    recentErrorTimes = [];
+  }
+}
+
 // source: 'server' | 'client'
-function report(source, message, stack, extra) {
+function report(source, message, extra) {
   if (source === 'client') clientErrors += 1;
   else serverErrors += 1;
 
   const firstLine = String(message || 'error').split('\n')[0].slice(0, 200);
   console.error(`[${source}-error] ${firstLine}${extra ? ` (${extra})` : ''}`);
 
-  const signature = `${source}:${firstLine}`;
-  if (shouldSkip(signature)) return;
-
-  const lines = [`⚠ ${source} error`, firstLine];
-  if (extra) lines.push(extra);
-  if (stack) lines.push('', String(stack).slice(0, 1500));
-  sendToTelegram(lines.join('\n'));
+  checkSpike();
 }
 
 module.exports = {
-  // A plain informational message (not an error), e.g. the session summary on
-  // shutdown. Always logged; sent to Telegram too when configured. No throttle.
+  // A plain informational message (not an error), e.g. the usage summary sent
+  // once a day and when the server stops. Always logged; sent to Telegram too
+  // when a token is configured.
   sendInfo(text) {
     console.log(`[info] ${String(text).replace(/\n/g, ' | ')}`);
     sendToTelegram(text);
   },
   reportServerError(err, context) {
-    report('server', (err && err.message) || err, err && err.stack, context);
+    report('server', (err && err.message) || err, context);
   },
   // payload comes from the browser via POST /report (untrusted, already size-capped)
   reportClientError(payload) {
@@ -90,7 +93,7 @@ module.exports = {
     const extra = [data.path && `path: ${data.path}`, data.where && `where: ${data.where}`]
       .filter(Boolean)
       .join(' · ');
-    report('client', data.message, data.stack, extra);
+    report('client', data.message, extra);
   },
   errorCounts() {
     return { server: serverErrors, client: clientErrors };

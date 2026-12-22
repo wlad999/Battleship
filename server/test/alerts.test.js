@@ -51,6 +51,15 @@ test('errorCounts tracks server and client errors', () => {
   assert.ok(after.client > before.client);
 });
 
+test('a burst of errors is handled without throwing', () => {
+  const before = alerts.errorCounts();
+  captureError(() => {
+    for (let i = 0; i < 15; i += 1) alerts.reportServerError(new Error(`spike ${i}`));
+  });
+  const after = alerts.errorCounts();
+  assert.strictEqual(after.server - before.server, 15);
+});
+
 test('sendInfo logs the summary on one line', () => {
   const original = console.log;
   let logged = '';

@@ -58,10 +58,10 @@ module.exports = {
   // chat id the server only logs errors to the console (no alerts are sent).
   TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || '',
   TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID || '',
-  // Don't alert on the same error more often than this, and never send more
-  // than this many alerts per hour (so a crash loop can't flood the channel).
-  ALERT_MIN_INTERVAL_MS: readNumber('ALERT_MIN_INTERVAL_MS', 60_000),
-  ALERT_MAX_PER_HOUR: readNumber('ALERT_MAX_PER_HOUR', 20),
+  // Error spike alert: if this many errors happen within the window, one
+  // Telegram alert with the count is sent (and not repeated for one window).
+  ERROR_BURST_THRESHOLD: readNumber('ERROR_BURST_THRESHOLD', 10),
+  ERROR_BURST_WINDOW_MS: readNumber('ERROR_BURST_WINDOW_MS', 5 * 60_000),
   // How often to send a short usage summary (only if there was activity, and
   // only while the instance stays awake — Render free sleeps when idle).
   DAILY_SUMMARY_INTERVAL_MS: readNumber('DAILY_SUMMARY_INTERVAL_MS', 24 * 60 * 60_000),

@@ -49,6 +49,14 @@ const server = http.createServer((req, res) => {
   res.end();
 });
 
+// A fatal listen error (for example the port is already in use) would
+// otherwise be swallowed by the uncaughtException handler below and leave the
+// process hanging. Log it and exit so the host can restart cleanly.
+server.on('error', (err) => {
+  console.error('[server] fatal error:', err.message);
+  process.exit(1);
+});
+
 const wss = new WebSocketServer({ server, maxPayload: config.MAX_MESSAGE_BYTES });
 
 // Open connections per IP address
