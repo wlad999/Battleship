@@ -6,9 +6,7 @@ const { players, sendTo, displayName } = require('./state');
 const queue = [];
 
 function queueStatusFor(player) {
-  const waiting = queue
-    .map((id) => players.get(id))
-    .find((p) => p && p.id !== player.id);
+  const waiting = queue.map((id) => players.get(id)).find((p) => p && p.id !== player.id);
   return {
     type: 'queueStatus',
     waitingNick: waiting ? displayName(waiting) : null,

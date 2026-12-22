@@ -68,9 +68,7 @@ function isValidFleet(ships) {
   }
 
   for (const [idx, shipNum] of owner) {
-    const touchesOther = neighbours(idx).some(
-      (n) => owner.has(n) && owner.get(n) !== shipNum,
-    );
+    const touchesOther = neighbours(idx).some((n) => owner.has(n) && owner.get(n) !== shipNum);
     if (touchesOther) return false;
   }
   return true;

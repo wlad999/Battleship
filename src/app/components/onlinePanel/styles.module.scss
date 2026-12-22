@@ -1,4 +1,4 @@
-@use "../../styles/breakpoints" as *;
+@use '../../styles/breakpoints' as *;
 
 // Desktop: a row of its own between the buttons and the fields. It keeps
 // its height when empty, so the fields never move.
@@ -24,7 +24,7 @@
   border-radius: 10px;
   background-color: rgba(38, 61, 48, 0.95);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-  font-family: "Consolas", monospace;
+  font-family: 'Consolas', monospace;
   font-size: 14px;
   color: #c2bfa3;
 }

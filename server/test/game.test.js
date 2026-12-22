@@ -9,8 +9,16 @@ const WebSocket = require('ws');
 const PORT = 18080;
 const URL = `ws://localhost:${PORT}`;
 const FLEET = [
-  [0, 1, 2, 3], [20, 21, 22], [25, 26, 27], [40, 41], [44, 45],
-  [48, 49], [60], [62], [64], [66],
+  [0, 1, 2, 3],
+  [20, 21, 22],
+  [25, 26, 27],
+  [40, 41],
+  [44, 45],
+  [48, 49],
+  [60],
+  [62],
+  [64],
+  [66],
 ];
 
 let serverProcess;
@@ -240,7 +248,10 @@ test('placement timeout: the server places missing fleets and starts', async () 
   a.send({ type: 'ready', ships: FLEET });
   const startA = await a.next('gameStart');
   const startB = await b.next('gameStart');
-  assert.deepStrictEqual(startA.yourShips.map((s) => s.cells), FLEET);
+  assert.deepStrictEqual(
+    startA.yourShips.map((s) => s.cells),
+    FLEET,
+  );
   assert.strictEqual(startB.yourShips.length, 10);
   a.close();
   b.close();

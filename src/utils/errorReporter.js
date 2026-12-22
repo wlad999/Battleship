@@ -1,7 +1,6 @@
 // Sends client-side errors to the game server (POST /report), which logs them
 // and can alert a private Telegram channel. Off when no server is configured.
 // Nothing personal is sent: only the error message, stack, path and browser.
-
 import { getServerUrl } from '@/online/config';
 
 function reportUrl() {
@@ -26,7 +25,10 @@ export function reportClientError(error, where) {
     lastSent = now;
 
     const body = JSON.stringify({
-      message: String((error && error.message) || error || 'error').slice(0, 300),
+      message: String((error && error.message) || error || 'error').slice(
+        0,
+        300,
+      ),
       stack: String((error && error.stack) || '').slice(0, 1500),
       where: where || '',
       path: window.location ? window.location.pathname : '',

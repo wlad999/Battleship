@@ -96,7 +96,8 @@ test('a repeated update is handled once', async () => {
 
 test('too many messages from one player are dropped, and the player is told once', async () => {
   const player = newPlayer();
-  for (let i = 0; i < config.CONTACT_MAX_PER_MINUTE + 3; i += 1) await send(player, { text: 'spam' });
+  for (let i = 0; i < config.CONTACT_MAX_PER_MINUTE + 3; i += 1)
+    await send(player, { text: 'spam' });
   const toOwner = calls.filter((c) => c.chat_id === String(OWNER));
   assert.strictEqual(toOwner.length, config.CONTACT_MAX_PER_MINUTE);
   const warnings = calls.filter((c) => /limit is 5 messages per minute/.test(c.text));

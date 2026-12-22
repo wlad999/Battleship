@@ -13,13 +13,7 @@ const {
   isInActiveGame,
 } = require('./state');
 const { queue, broadcastQueueStatus, removeFromQueue } = require('./queue');
-const {
-  createRoom,
-  closeRoom,
-  clearRoomTimer,
-  setRoomTimer,
-  roomStateFor,
-} = require('./rooms');
+const { createRoom, closeRoom, clearRoomTimer, setRoomTimer, roomStateFor } = require('./rooms');
 const { announceMatch, finishGame } = require('./battle');
 const { counters } = require('./stats');
 

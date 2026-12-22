@@ -73,7 +73,8 @@ test('a spike alert and the totals say which errors happened and how often', () 
   try {
     captureError(() => {
       for (let i = 0; i < 7; i += 1) alerts.reportClientError({ message: 'often', path: '/' });
-      for (let i = 0; i < 3; i += 1) alerts.reportServerError(new Error('rare'), 'handling "shoot"');
+      for (let i = 0; i < 3; i += 1)
+        alerts.reportServerError(new Error('rare'), 'handling "shoot"');
     });
   } finally {
     telegram.call = originalCall;

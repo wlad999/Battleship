@@ -1,7 +1,7 @@
 .explosion {
   width: 100%;
   height: 100%;
-  background-image: url("/explosionSprite.webp");
+  background-image: url('/explosionSprite.webp');
   background-repeat: no-repeat;
   background-size: 800% 100%;
   background-position: 0% 0;
@@ -12,12 +12,14 @@
 .fire {
   width: 100%;
   height: 100%;
-  background-image: url("/explosion.webp");
+  background-image: url('/explosion.webp');
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
   opacity: 0;
-  animation: appear 0.4s ease-out forwards, pulse 1.5s ease-in-out 0.4s infinite;
+  animation:
+    appear 0.4s ease-out forwards,
+    pulse 1.5s ease-in-out 0.4s infinite;
 }
 
 @keyframes appear {

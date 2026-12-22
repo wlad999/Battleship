@@ -61,9 +61,7 @@ function hasLocalBadWord(text) {
   return [...new Set([lower, joined, unleet])].some(
     (variant) =>
       badWords.check(variant) ||
-      EXTRA_WORDS.some((word) =>
-        new RegExp(`(^|[^\\p{L}])${word}`, 'u').test(variant),
-      ),
+      EXTRA_WORDS.some((word) => new RegExp(`(^|[^\\p{L}])${word}`, 'u').test(variant)),
   );
 }
 
@@ -149,7 +147,9 @@ function autoNick(playerId) {
 // Chat message: returns { ok: true, text } or { ok: false, reason }.
 // Local checks only (Gemini limits are too small for every message).
 function checkChatText(raw) {
-  const text = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  const text = String(raw ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!text) return { ok: false, reason: 'empty' };
   if (text.length > config.CHAT_MAX_LENGTH) return { ok: false, reason: 'tooLong' };
   if (!CHAT_ALLOWED.test(text)) return { ok: false, reason: 'badChars' };

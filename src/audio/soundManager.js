@@ -113,9 +113,5 @@ const SoundManager = {
   },
 };
 
-export const {
-  playSound,
-  stopSound,
-  stopAllSound,
-  setGlobalVolume,
-} = SoundManager;
+export const { playSound, stopSound, stopAllSound, setGlobalVolume } =
+  SoundManager;

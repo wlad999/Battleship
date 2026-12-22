@@ -74,7 +74,9 @@ function report(source, message, extra) {
   if (source === 'client') clientErrors += 1;
   else serverErrors += 1;
 
-  const firstLine = String(message || 'error').split('\n')[0].slice(0, 200);
+  const firstLine = String(message || 'error')
+    .split('\n')[0]
+    .slice(0, 200);
   console.error(`[${source}-error] ${firstLine}${extra ? ` (${extra})` : ''}`);
 
   const label = `[${source}] ${firstLine}${extra ? ` (${extra})` : ''}`.slice(0, MAX_LABEL_LENGTH);

@@ -69,7 +69,14 @@ test('automatic name is stable and hides the id', () => {
 
 test('chat: letters, punctuation and emoji pass; swearing and other scripts do not', () => {
   const { checkChatText } = require('../src/nick');
-  for (const text of ['Nice shot! 💥', 'GG 👍🏽', 'Привет, как дела?', 'Добре, гарна гра', 'debate', 'хлебать']) {
+  for (const text of [
+    'Nice shot! 💥',
+    'GG 👍🏽',
+    'Привет, как дела?',
+    'Добре, гарна гра',
+    'debate',
+    'хлебать',
+  ]) {
     assert.deepStrictEqual(checkChatText(text), { ok: true, text }, text);
   }
   assert.strictEqual(checkChatText('ты сука').reason, 'offensive');

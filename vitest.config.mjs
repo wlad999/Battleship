@@ -1,6 +1,5 @@
-import { fileURLToPath } from 'node:url';
-
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Client-side tests. Game-logic tests run in node; UI component tests opt in

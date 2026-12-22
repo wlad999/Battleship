@@ -15,5 +15,14 @@
     "^.+\\.module\\.(css|scss)$"
   ],
   "importOrderSeparation": true,
-  "importOrderSortSpecifiers": true
+  "importOrderSortSpecifiers": true,
+  "overrides": [
+    {
+      "files": "server/**/*.js",
+      "options": {
+        "printWidth": 100,
+        "importOrder": []
+      }
+    }
+  ]
 }

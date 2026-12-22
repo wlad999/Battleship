@@ -1,10 +1,10 @@
-@use "../../styles/breakpoints" as *;
+@use '../../styles/breakpoints' as *;
 
 .container {
   padding-bottom: 10px;
   max-width: 450px;
   width: 100%;
-  font-family: "Consolas", monospace;
+  font-family: 'Consolas', monospace;
   @media screen and (min-width: 768px) {
     padding: 0 10px 10px;
   }
@@ -28,10 +28,10 @@
 }
 
 .wrapper::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
-  background-image: url("/bg.webp");
+  background-image: url('/bg.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

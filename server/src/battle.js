@@ -41,17 +41,12 @@ function announceMatch(room) {
 // anyone who sent nothing (closed page) and starts the battle.
 function startPlacing(room) {
   room.status = 'placing';
-  setRoomTimer(
-    room,
-    'placing',
-    config.PLACEMENT_TIMEOUT_MS + config.PLACEMENT_GRACE_MS,
-    () => {
-      for (const pid of room.playerIds) {
-        if (!room.boards[pid]) room.boards[pid] = createBoard(randomFleet());
-      }
-      startBattle(room);
-    },
-  );
+  setRoomTimer(room, 'placing', config.PLACEMENT_TIMEOUT_MS + config.PLACEMENT_GRACE_MS, () => {
+    for (const pid of room.playerIds) {
+      if (!room.boards[pid]) room.boards[pid] = createBoard(randomFleet());
+    }
+    startBattle(room);
+  });
 }
 
 function ready(player, { ships }) {
@@ -145,8 +140,7 @@ function fire(player, { idx }) {
   if (isFleetDestroyed(room.boards[opponent.id])) {
     counters.gamesFinished += 1;
     finishGame(room, player.id, 'allSunk');
-  }
-  else startTurnTimer(room);
+  } else startTurnTimer(room);
 }
 
 // The player whose turn it is never shot: they lose and leave the room.

@@ -43,7 +43,10 @@ async function report(message, { origin = SITE, ip }) {
 }
 
 test('a report from another site is refused and not logged', async () => {
-  assert.strictEqual(await report('from elsewhere', { origin: 'https://evil.example', ip: '203.0.113.1' }), 403);
+  assert.strictEqual(
+    await report('from elsewhere', { origin: 'https://evil.example', ip: '203.0.113.1' }),
+    403,
+  );
   assert.ok(!log.includes('from elsewhere'));
 });
 

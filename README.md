@@ -73,6 +73,7 @@ Client (from the repo root):
 npm install
 npm run dev      # http://localhost:3000
 npm run lint     # client and server
+npm run format   # Prettier
 npm test         # client tests (Vitest)
 npm run test:e2e # two browsers play online (needs Chrome and server/ installed)
 npm run build

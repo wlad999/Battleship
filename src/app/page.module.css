@@ -55,11 +55,11 @@
        buttons keeps the same 8px gap to the enemy field as to the top */
     grid-template-rows: 28px 28px var(--fe) 18px 1fr;
     grid-template-areas:
-      "top top top"
-      "eLabel eLabel eLabel"
-      "eField eField eField"
-      "pLabel pLabel pLabel"
-      "pField eStat pStat";
+      'top top top'
+      'eLabel eLabel eLabel'
+      'eField eField eField'
+      'pLabel pLabel pLabel'
+      'pField eStat pStat';
     gap: 6px;
     align-items: start;
     padding: 8px;
@@ -102,7 +102,8 @@
   }
 }
 
-@media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (min-width: 768px) and (orientation: landscape) {
+@media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse),
+  screen and (min-width: 768px) and (orientation: landscape) {
   .container {
     /* both fields as tall as the screen allows, statuses in the middle */
     --f: min(450px, 100svh - 50px, (100vw - 158px) / 2);
@@ -110,9 +111,9 @@
     grid-template-columns: var(--f) 1fr var(--f);
     grid-template-rows: 28px auto 1fr;
     grid-template-areas:
-      "eLabel . pLabel"
-      "eField eStat pField"
-      "eField pStat pField";
+      'eLabel . pLabel'
+      'eField eStat pField'
+      'eField pStat pField';
     gap: 6px;
     align-items: start;
     padding: 8px;
