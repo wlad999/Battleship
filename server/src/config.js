@@ -58,6 +58,13 @@ module.exports = {
   // chat id the server only logs errors to the console (no alerts are sent).
   TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || '',
   TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID || '',
+  // Contact bot (same token): the Telegram id of the person who gets messages
+  // from players. Send /id to the bot to see yours.
+  TELEGRAM_OWNER_ID: process.env.TELEGRAM_OWNER_ID || '',
+  // Messages one player can send to the contact bot per minute.
+  CONTACT_MAX_PER_MINUTE: readNumber('CONTACT_MAX_PER_MINUTE', 5),
+  // Public address of this server; Render sets it itself.
+  PUBLIC_URL: process.env.RENDER_EXTERNAL_URL || '',
   // Error spike alert: if this many errors happen within the window, one
   // Telegram alert with the count is sent (and not repeated for one window).
   ERROR_BURST_THRESHOLD: readNumber('ERROR_BURST_THRESHOLD', 10),

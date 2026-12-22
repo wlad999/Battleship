@@ -6,6 +6,8 @@ const { WebSocketServer } = require('ws');
 const config = require('./src/config');
 const lobby = require('./src/lobby');
 const alerts = require('./src/alerts');
+const contactBot = require('./src/contactBot');
+const telegram = require('./src/telegram');
 
 // Comma-separated list of sites allowed to connect, e.g.
 // "https://battleship-2kb1.vercel.app,http://localhost:3000". Empty = allow all.
@@ -13,6 +15,27 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+async function handleTelegramRequest(req, res) {
+  const isFromTelegram =
+    config.TELEGRAM_BOT_TOKEN &&
+    req.headers['x-telegram-bot-api-secret-token'] === telegram.webhookSecret();
+  if (!isFromTelegram) {
+    res.writeHead(403);
+    res.end();
+    return;
+  }
+  try {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    // Answer first: Telegram repeats the request if it waits too long
+    res.writeHead(200);
+    res.end();
+    await contactBot.handleUpdate(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+  } catch (err) {
+    alerts.reportServerError(err, 'contact bot');
+  }
+}
 
 const server = http.createServer((req, res) => {
   if (req.url === '/health') {
@@ -43,6 +66,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(204);
       res.end();
     });
+    return;
+  }
+  // Telegram sends messages for the contact bot here
+  if (req.url === '/telegram' && req.method === 'POST') {
+    handleTelegramRequest(req, res);
     return;
   }
   res.writeHead(404);
@@ -206,6 +234,7 @@ dailySummaryTimer.unref();
 
 server.listen(config.PORT, () => {
   console.log(`[server] listening on port ${config.PORT}`);
+  contactBot.start();
   console.log(
     `[server] limits: max ${config.MAX_CONNECTIONS} connections, ` +
       `${config.MAX_CONNECTIONS_PER_IP}/IP, ` +

@@ -7,8 +7,8 @@
 //      server stops (see sendInfo, called from index.js).
 // Nothing personal is ever sent: only the error type, source and path.
 
-const https = require('https');
 const config = require('./config');
+const telegram = require('./telegram');
 
 // Totals for the stats summary (counted even when no Telegram token is set).
 let serverErrors = 0;
@@ -20,31 +20,12 @@ let recentErrorTimes = [];
 let spikeCooldownUntil = 0;
 
 function sendToTelegram(text) {
-  const token = config.TELEGRAM_BOT_TOKEN;
-  const chatId = config.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
-
-  const body = JSON.stringify({
-    chat_id: chatId,
+  if (!config.TELEGRAM_CHAT_ID) return;
+  telegram.call('sendMessage', {
+    chat_id: config.TELEGRAM_CHAT_ID,
     text,
     disable_web_page_preview: true,
   });
-  const req = https.request(
-    {
-      hostname: 'api.telegram.org',
-      path: `/bot${token}/sendMessage`,
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(body),
-      },
-      timeout: 5000,
-    },
-    (res) => res.resume(),
-  );
-  req.on('error', (err) => console.error('[alerts] telegram send failed:', err.message));
-  req.on('timeout', () => req.destroy());
-  req.end(body);
 }
 
 // Called on every error. Keeps a window of recent error times and sends a

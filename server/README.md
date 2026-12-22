@@ -39,6 +39,10 @@ npm test        # unit tests + real games with two test clients
 | `MAX_MESSAGES_PER_SECOND` | 20 | More messages in one second close the connection |
 | `HELLO_TIMEOUT_MS` | 10000 | A connection without "hello" in this time is closed |
 | `CLIENT_IP_HEADER` | true-client-ip | Header with the real player IP behind the proxy (Cloudflare on Render) |
+| `TELEGRAM_BOT_TOKEN` | empty = off | Telegram bot for error alerts and the contact bot |
+| `TELEGRAM_CHAT_ID` | empty = off | Private channel for error alerts and usage summaries |
+| `TELEGRAM_OWNER_ID` | empty = off | Who gets players' messages from the contact bot; send `/id` to the bot to see yours |
+| `CONTACT_MAX_PER_MINUTE` | 5 | Messages one player can send to the contact bot per minute |
 | `GEMINI_API_KEY` | empty = off | Google AI Studio key; turns on the Gemini nickname check (any language) |
 | `GEMINI_MODEL` | gemini-2.5-flash-lite | Gemini model for the nickname check |
 | `GEMINI_TIMEOUT_MS` | 2000 | Wait for Gemini; after it the nickname is accepted |
