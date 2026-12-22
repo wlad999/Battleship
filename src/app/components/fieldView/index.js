@@ -1,6 +1,7 @@
 import cls from 'classnames';
 
 import { ZOOM_FIELD, ZOOM_STATUS } from '@/constants';
+import { useFieldKeys } from '@/hooks/useFieldKeys';
 import { isPhonePortrait, zoomCoversEnemy } from '@/utils';
 
 import FieldCell from '../fieldCell';
@@ -30,6 +31,8 @@ function FieldView({
   const fieldZoomed = isPlayer && zoom?.target === ZOOM_FIELD;
   const statusZoomed = zoom?.target === ZOOM_STATUS;
   const enemyBlocked = !isPlayer && !!zoom?.covers;
+
+  const { activeIdx, handleKeyDown, handleFocus } = useFieldKeys();
 
   const handleOwnFieldClick = () => {
     if (!isPhonePortrait()) return;
@@ -71,6 +74,8 @@ function FieldView({
         })}
         onClick={isPlayer ? handleOwnFieldClick : undefined}
         onClickCapture={isPlayer ? undefined : handleEnemyFieldClickCapture}
+        onKeyDown={isPlayer ? undefined : handleKeyDown}
+        onFocus={isPlayer ? undefined : handleFocus}
       >
         {battleField.map((item, idx) => (
           <FieldCell
@@ -78,6 +83,7 @@ function FieldView({
             key={idx}
             item={item}
             isPlayer={isPlayer}
+            isActive={idx === activeIdx}
             ship={item.shipId ? shipsStatus[item.shipId] : undefined}
             showShips={showShips}
             handleClick={handleClick}

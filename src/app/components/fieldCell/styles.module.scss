@@ -12,4 +12,15 @@
 
 .enemyField {
   cursor: pointer;
+
+  &:focus {
+    outline: 0.05px solid #225d53;
+  }
+
+  // The chosen cell, only when the keyboard is used
+  &:focus-visible {
+    outline: 3px solid #ffcc00;
+    outline-offset: -3px;
+    z-index: 4;
+  }
 }
