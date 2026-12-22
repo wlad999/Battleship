@@ -9,8 +9,9 @@ import {
 } from '@/online/config';
 import { getNick, getPlayerId } from '@/online/storage';
 
-// Page just opened: no "offline" until the first connection had this long
-const FIRST_CONNECT_GRACE_MS = 3000;
+// Page just opened: no "offline" until the first connection had this long.
+// The free hosting puts an idle server to sleep; waking up takes up to a minute.
+const FIRST_CONNECT_GRACE_MS = 60_000;
 
 // Server close code: this player connected again from another tab
 const CLOSE_OPENED_ELSEWHERE = 4000;
@@ -21,8 +22,9 @@ const CLOSE_OPENED_ELSEWHERE = 4000;
 // connection to onClose({ openedElsewhere }).
 export function useServerConnection({ onMessage, onClose }) {
   const [connected, setConnected] = useState(false);
-  // Sure there is no connection: it was lost, or the first one did not come
-  // within FIRST_CONNECT_GRACE_MS (the "online" button turns red "offline")
+  // Sure there is no connection: it was lost, the device has no network, or
+  // the first one did not come within FIRST_CONNECT_GRACE_MS (the "online"
+  // button turns red "offline")
   const [offline, setOffline] = useState(false);
   const [available, setAvailable] = useState(false);
 
@@ -54,8 +56,9 @@ export function useServerConnection({ onMessage, onClose }) {
     let pingTimer = null;
     let pongTimer = null;
     let graceTimer = null;
-    // Before the first connection a failed try is not "offline" yet
-    // (the grace timer decides); after it, a lost connection is
+    // Before the first connection a failed try is not "offline" yet (the
+    // grace timer decides), unless the device itself has no network; after
+    // it, a lost connection is
     let everConnected = false;
 
     const stopPing = () => {
@@ -115,7 +118,7 @@ export function useServerConnection({ onMessage, onClose }) {
         stopPing();
         if (wsRef.current === ws) wsRef.current = null;
         setConnected(false);
-        if (everConnected) setOffline(true);
+        if (everConnected || !navigator.onLine) setOffline(true);
         if (disposed) return;
         const openedElsewhere = event.code === CLOSE_OPENED_ELSEWHERE;
         onCloseRef.current({ openedElsewhere });
