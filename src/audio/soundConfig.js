@@ -4,6 +4,7 @@ export const soundConfig = {
   victory: { volume: 0.5, loop: true, skipIfPlaying: true },
   loss: { volume: 0.8, loop: true, skipIfPlaying: true },
   sonar: { volume: 0.1, loop: false, skipIfPlaying: true },
+  turn: { volume: 0.15, loop: false, skipIfPlaying: false },
   turret: { volume: 0.1, loop: false, skipIfPlaying: false },
   hit: { volume: 0.2, loop: false, skipIfPlaying: false },
   shot: { volume: 0.2, loop: false, skipIfPlaying: false },

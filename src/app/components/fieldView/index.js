@@ -18,6 +18,8 @@ function FieldView({
   started,
   showShips,
   handleClick,
+  winner,
+  underFire,
   zoom,
   setZoom,
 }) {
@@ -71,6 +73,7 @@ function FieldView({
           [styles.zoomed]: fieldZoomed,
           [styles.dimmed]: isPlayer && statusZoomed,
           [styles.blocked]: enemyBlocked,
+          [styles.myTurn]: underFire && started && !winner,
         })}
         onClick={isPlayer ? handleOwnFieldClick : undefined}
         onClickCapture={isPlayer ? undefined : handleEnemyFieldClickCapture}

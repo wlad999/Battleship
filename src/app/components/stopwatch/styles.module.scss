@@ -47,9 +47,11 @@
   }
 }
 
-// Desktop: no stopwatch over the page while the opponent moves
-@media #{$desktop} {
+// Computer / tablet: half of the enemy field
+@media #{$computer} {
   .root {
-    display: none;
+    width: calc(var(--field) / 2);
+    height: calc(var(--field) / 2);
+    margin: calc(var(--field) / 4);
   }
 }

@@ -2,17 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { playSound } from '@/audio/soundManager';
 
-// Opponent found: a sonar ping and, if the player looks at another tab,
-// a blinking tab title (attention, shown by useTabSignal) until they come back
-export function useMatchSignal() {
+// Calls the player (opponent found, your turn): a sound and, if the player
+// looks at another tab, a blinking tab title (attention, shown by
+// useTabSignal) until they come back
+export function useSignal() {
   const [attention, setAttention] = useState(null);
 
-  const signalMatch = useCallback((title) => {
-    playSound('sonar');
+  const signal = useCallback((title, sound) => {
+    playSound(sound);
     if (document.visibilityState !== 'visible' || !document.hasFocus()) {
       setAttention(title);
     }
   }, []);
+
+  const clearSignal = useCallback(() => setAttention(null), []);
 
   // The tab is looked at again: stop blinking
   useEffect(() => {
@@ -28,5 +31,5 @@ export function useMatchSignal() {
     };
   }, [attention]);
 
-  return { attention, signalMatch };
+  return { attention, signal, clearSignal };
 }

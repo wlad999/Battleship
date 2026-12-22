@@ -9,6 +9,7 @@ const soundFiles = {
   destroyed: 5,
   siren: 5,
   sonar: 1,
+  turn: 1,
   turret: 3,
   enemyTargeted: 3,
   ocean: 1,

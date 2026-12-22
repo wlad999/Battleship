@@ -148,6 +148,12 @@
 }
 
 @media #{$computer} {
+  // Online, the player's turn: a calm frame around the field to shoot at
+  .myTurn {
+    border-color: #6fbf73;
+    box-shadow: 0 0 0 1px #6fbf73;
+  }
+
   .container h3 {
     font-size: calc(0.6 * var(--row));
     line-height: var(--row);

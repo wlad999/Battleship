@@ -4,7 +4,6 @@ import { createCpuSetup, createRandomBoard } from '@/online/onlineBoard';
 import { initialOnline } from '@/online/onlineState';
 
 import { useInvite } from './online/useInvite';
-import { useMatchSignal } from './online/useMatchSignal';
 import { useNotice } from './online/useNotice';
 import { useOnlineBattle } from './online/useOnlineBattle';
 import { useOpponentPresence } from './online/useOpponentPresence';
@@ -12,6 +11,8 @@ import { useProfile } from './online/useProfile';
 import { useQueue } from './online/useQueue';
 import { useServerConnection } from './online/useServerConnection';
 import { useShipPlacement } from './online/useShipPlacement';
+import { useSignal } from './online/useSignal';
+import { useTurnSignal } from './online/useTurnSignal';
 import { useLatest } from './useLatest';
 
 // Online game. Puts the parts together (each part: its own server
@@ -57,7 +58,9 @@ export function useOnlineGame({ gameState, setGameState }) {
       leftRoomRef.current = onlineRef.current.roomId;
   }, [send, onlineRef]);
 
-  const { attention, signalMatch } = useMatchSignal();
+  const { attention, signal, clearSignal } = useSignal();
+  const signalMatch = useCallback((title) => signal(title, 'sonar'), [signal]);
+  useTurnSignal({ gameState, signal, clearSignal });
   const { closeNotice } = useNotice({ online, updateOnline });
   const profile = useProfile({ send });
   const invite = useInvite({
