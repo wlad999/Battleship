@@ -20,6 +20,28 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Two real browsers play online games (uses the Chrome on the runner)
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: server
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: test-results
+
   server:
     runs-on: ubuntu-latest
     defaults:

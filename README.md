@@ -32,7 +32,8 @@ friend online.
 - Games against the computer run entirely in the browser.
 - **Monitoring:** the server sends error alerts and usage stats to Telegram.
   Players can write to the author through a Telegram bot.
-- **Tests:** client and server tests run in CI on every push and pull request.
+- **Tests:** client and server tests run in CI on every push and pull request,
+  and two real browsers play online games against each other.
 
 ## Firework added especially for Viktoriia Adonina
 
@@ -59,6 +60,8 @@ server/                   WebSocket multiplayer server (own package.json)
   src/                    lobby, matchmaking, rooms, battle, chat, stats, Telegram bot, ...
   test/                   server tests (Node built-in test runner)
 
+e2e/                      browser tests of online play (Playwright)
+
 .github/workflows/ci.yml  CI: lint, tests and build on every push and PR
 ```
 
@@ -71,6 +74,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm run lint
 npm test         # client tests (Vitest)
+npm run test:e2e # two browsers play online (needs Chrome and server/ installed)
 npm run build
 ```
 

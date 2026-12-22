@@ -1,0 +1,240 @@
+// @vitest-environment jsdom
+// The online hooks together, with a fake server: what they send and how the
+// server's messages change the game.
+import { useState } from 'react';
+
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ENEMY, MODE_CPU, MODE_ONLINE, PLAYER } from '@/constants';
+import { getFleetToSend } from '@/online/onlineBoard';
+import { initialGameState } from '@/state';
+
+import { useOnlineGame } from './useOnlineGame';
+
+vi.mock('@/audio/soundManager');
+
+let socket;
+
+class FakeWebSocket {
+  static OPEN = 1;
+  readyState = 0;
+  sent = [];
+
+  constructor() {
+    socket = this;
+  }
+
+  send(text) {
+    const message = JSON.parse(text);
+    if (message.type === 'ping') {
+      setTimeout(() => this.receive({ type: 'pong' }), 50);
+    } else this.sent.push(message);
+  }
+
+  close() {
+    this.readyState = 3;
+  }
+
+  // ---------- what the server does ----------
+  open() {
+    this.readyState = 1;
+    this.onopen();
+  }
+
+  receive(message) {
+    this.onmessage({ data: JSON.stringify(message) });
+  }
+
+  drop() {
+    this.readyState = 3;
+    this.onclose({ code: 1006 });
+  }
+}
+
+const sent = (type) => socket.sent.filter((msg) => msg.type === type);
+const receive = (message) => act(() => socket.receive(message));
+
+function startGame() {
+  const view = renderHook(() => {
+    const [gameState, setGameState] = useState(initialGameState);
+    const online = useOnlineGame({ gameState, setGameState });
+    return { gameState, online };
+  });
+  act(() => socket.open());
+  receive({ type: 'welcome', nick: '', autoNick: 'Sailor 10', roomId: null });
+  return view.result;
+}
+
+// The match is found and the battle started
+function startBattle(yourTurn = true) {
+  const game = startGame();
+  receive({
+    type: 'matchFound',
+    roomId: 'room1',
+    opponentNick: 'Bob',
+    placingTimeoutMs: 60_000,
+  });
+  const fleet = getFleetToSend(game.current.gameState[PLAYER].shipsStatus);
+  const yourShips = fleet.map((cells, i) => ({ id: `ship-${i}`, cells }));
+  receive({ type: 'gameStart', yourTurn, yourShips });
+  return game;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('WebSocket', FakeWebSocket);
+  vi.stubEnv('NEXT_PUBLIC_WS_URL', 'ws://test');
+  localStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('connection', () => {
+  it('says hello with the same player id after a reconnect', () => {
+    const game = startGame();
+    const [{ playerId }] = sent('hello');
+    act(() => socket.drop());
+    expect(game.current.online.offline).toBe(true);
+
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => socket.open());
+
+    expect(sent('hello')).toEqual([{ type: 'hello', playerId, nick: '' }]);
+    expect(game.current.online.offline).toBe(false);
+  });
+
+  it('is not "offline" while a sleeping server wakes up', () => {
+    const { result } = renderHook(() =>
+      useOnlineGame({ gameState: initialGameState, setGameState: () => {} }),
+    );
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(result.current.offline).toBe(false);
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(result.current.offline).toBe(true);
+  });
+});
+
+describe('placing ships', () => {
+  it('sends the current placement by itself when the time is over', () => {
+    const game = startGame();
+    receive({
+      type: 'matchFound',
+      roomId: 'room1',
+      opponentNick: 'Bob',
+      placingTimeoutMs: 60_000,
+    });
+    expect(game.current.online.phase).toBe('placing');
+    expect(game.current.gameState.mode).toBe(MODE_ONLINE);
+
+    act(() => vi.advanceTimersByTime(60_000));
+
+    expect(sent('ready')).toHaveLength(1);
+    expect(sent('ready')[0].ships).toHaveLength(10);
+    expect(game.current.online.phase).toBe('ready');
+  });
+});
+
+describe('shots', () => {
+  it('waits for the answer before the next shot', () => {
+    const game = startBattle();
+    act(() => {
+      game.current.online.shoot(5);
+      game.current.online.shoot(6);
+    });
+    expect(sent('shoot')).toEqual([{ type: 'shoot', idx: 5 }]);
+
+    receive({
+      type: 'shotResult',
+      by: 'you',
+      idx: 5,
+      result: 'hit',
+      yourTurn: true,
+    });
+    act(() => game.current.online.shoot(6));
+    expect(sent('shoot')).toHaveLength(2);
+    expect(game.current.gameState[ENEMY].battleField[5].targeted).toBe(true);
+  });
+
+  it("does not shoot in the opponent's turn or at the same cell", () => {
+    const game = startBattle(false);
+    act(() => game.current.online.shoot(5));
+    expect(sent('shoot')).toHaveLength(0);
+
+    receive({
+      type: 'shotResult',
+      by: 'opponent',
+      idx: 7,
+      result: 'miss',
+      yourTurn: true,
+    });
+    expect(game.current.gameState[PLAYER].battleField[7].targeted).toBe(true);
+    act(() => game.current.online.shoot(5));
+    receive({
+      type: 'shotResult',
+      by: 'you',
+      idx: 5,
+      result: 'hit',
+      yourTurn: true,
+    });
+    act(() => game.current.online.shoot(5));
+    expect(sent('shoot')).toHaveLength(1);
+  });
+
+  it('can shoot again when the connection was lost before the answer', () => {
+    const game = startBattle();
+    act(() => game.current.online.shoot(5));
+    act(() => socket.drop());
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => socket.open());
+
+    act(() => game.current.online.shoot(5));
+    expect(sent('shoot')).toEqual([{ type: 'shoot', idx: 5 }]);
+  });
+});
+
+describe('the end', () => {
+  it('shows the winner and the score, then starts a rematch', () => {
+    const game = startBattle();
+    receive({
+      type: 'gameOver',
+      youWon: true,
+      reason: 'allSunk',
+      score: { you: 1, opponent: 0 },
+      opponentShips: null,
+    });
+    expect(game.current.gameState.winner).toBe(PLAYER);
+    expect(game.current.online.score).toEqual({ you: 1, opponent: 0 });
+
+    act(() => game.current.online.rematch());
+    expect(sent('rematch')).toHaveLength(1);
+    receive({ type: 'rematchStart', placingTimeoutMs: 60_000 });
+    expect(game.current.online.phase).toBe('placing');
+    expect(game.current.gameState.winner).toBe(null);
+  });
+
+  it('goes back to the computer when the opponent leaves the placement', () => {
+    const game = startGame();
+    receive({
+      type: 'matchFound',
+      roomId: 'room1',
+      opponentNick: 'Bob',
+      placingTimeoutMs: 60_000,
+    });
+    receive({ type: 'opponentLeft', reason: 'left' });
+    expect(game.current.gameState.mode).toBe(MODE_CPU);
+    expect(game.current.online.notice).toBe('Bob left the game.');
+  });
+
+  it('goes back to the computer when the server lost the game', () => {
+    const game = startBattle();
+    receive({ type: 'welcome', nick: '', autoNick: 'Sailor 10', roomId: null });
+    expect(game.current.gameState.mode).toBe(MODE_CPU);
+    expect(game.current.online.phase).toBe('off');
+  });
+});
