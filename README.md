@@ -72,7 +72,7 @@ Client (from the repo root):
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run lint
+npm run lint     # client and server
 npm test         # client tests (Vitest)
 npm run test:e2e # two browsers play online (needs Chrome and server/ installed)
 npm run build

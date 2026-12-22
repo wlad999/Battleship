@@ -1,15 +1,12 @@
 {
   "name": "battleship",
   "version": "0.1.0",
-  "homepage": "https://wlad999.github.io/Battleship",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d out",
+    "lint": "eslint . --ext .js,.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
@@ -23,8 +20,6 @@
     "sass": "^1.89.2"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@eslint/js": "^9.37.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -37,8 +32,6 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^6.1.1",
     "eslint-plugin-unused-imports": "^4.2.0",
-    "gh-pages": "^6.3.0",
-    "globals": "^16.4.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.6.2",
     "vite": "^7.3.8",

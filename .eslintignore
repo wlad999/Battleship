@@ -1,5 +1,6 @@
-/*
-!/src
-
-src/assets/
-src/vendor/
+node_modules
+.next
+test-results
+out
+build
+coverage

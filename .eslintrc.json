@@ -66,5 +66,19 @@
         "newlines-between": "always-and-inside-groups"
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["server/**/*.js"],
+      "env": {
+        "node": true,
+        "es2022": true
+      },
+      "rules": {
+        "no-undef": "error",
+        "no-console": "off",
+        "import/order": "off"
+      }
+    }
+  ]
 }
