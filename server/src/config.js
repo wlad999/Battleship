@@ -52,4 +52,6 @@ module.exports = {
   CLIENT_IP_HEADER: (process.env.CLIENT_IP_HEADER || 'true-client-ip').toLowerCase(),
   // Largest message the server accepts, in bytes.
   MAX_MESSAGE_BYTES: readNumber('MAX_MESSAGE_BYTES', 16 * 1024),
+  // How often the server prints a stats line to the log.
+  STATS_INTERVAL_MS: readNumber('STATS_INTERVAL_MS', 5 * 60_000),
 };

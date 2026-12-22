@@ -28,6 +28,12 @@ const wss = new WebSocketServer({ server, maxPayload: config.MAX_MESSAGE_BYTES }
 // Open connections per IP address
 const connectionsByIp = new Map();
 
+// Simple counters for the logs (reset on every restart; Render Free also
+// sleeps the server when nobody plays, which clears them).
+const startedAt = Date.now();
+let totalConnections = 0;
+let peakOnline = 0;
+
 function clientIp(req) {
   const fromProxy = req.headers[config.CLIENT_IP_HEADER];
   return (typeof fromProxy === 'string' && fromProxy.trim()) || req.socket.remoteAddress;
@@ -40,6 +46,7 @@ wss.on('connection', (ws, req) => {
 
   const { origin } = req.headers;
   if (allowedOrigins.length && !allowedOrigins.includes(origin)) {
+    console.warn(`[reject] origin not allowed: ${origin}`);
     ws.close(1008, 'origin not allowed');
     return;
   }
@@ -48,18 +55,27 @@ wss.on('connection', (ws, req) => {
   const ip = clientIp(req);
   const ipCount = connectionsByIp.get(ip) || 0;
   if (wss.clients.size > config.MAX_CONNECTIONS) {
+    console.warn(`[reject] server full (${wss.clients.size} connections)`);
     ws.close(1013, 'server full');
     return;
   }
   if (ipCount >= config.MAX_CONNECTIONS_PER_IP) {
+    console.warn(`[reject] too many connections from one IP (${ipCount})`);
     ws.close(1008, 'too many connections');
     return;
   }
   connectionsByIp.set(ip, ipCount + 1);
 
+  totalConnections += 1;
+  if (wss.clients.size > peakOnline) peakOnline = wss.clients.size;
+  console.log(`[conn] connected (online: ${wss.clients.size})`);
+
   // A real client says "hello" at once; a silent connection is dropped.
   const helloTimer = setTimeout(() => {
-    if (!ws.playerId) ws.close(1008, 'no hello');
+    if (!ws.playerId) {
+      console.warn('[reject] no hello in time');
+      ws.close(1008, 'no hello');
+    }
   }, config.HELLO_TIMEOUT_MS);
 
   // Message rate limit: too many messages in one second closes the connection
@@ -79,6 +95,7 @@ wss.on('connection', (ws, req) => {
     messagesInWindow += 1;
     if (messagesInWindow > config.MAX_MESSAGES_PER_SECOND) {
       if (messagesInWindow === config.MAX_MESSAGES_PER_SECOND + 1) {
+        console.warn('[reject] too many messages per second');
         ws.close(1008, 'too many messages');
       }
       return;
@@ -91,6 +108,7 @@ wss.on('connection', (ws, req) => {
     if (left > 0) connectionsByIp.set(ip, left);
     else connectionsByIp.delete(ip);
     lobby.handleDisconnect(ws);
+    console.log(`[conn] disconnected (online: ${wss.clients.size})`);
   });
 });
 
@@ -106,13 +124,34 @@ const heartbeat = setInterval(() => {
   }
 }, config.HEARTBEAT_INTERVAL_MS);
 
+// A regular stats line so you can watch load in the hosting logs: how many
+// players are online now, the peak since start, games finished, and so on.
+const statsTimer = setInterval(() => {
+  const s = lobby.getStats();
+  const uptimeMin = Math.round((Date.now() - startedAt) / 60_000);
+  console.log(
+    `[stats] online=${wss.clients.size} peak=${peakOnline} ` +
+      `games=${s.gamesPlayed} playing=${s.gamesInProgress} rooms=${s.rooms} ` +
+      `queue=${s.inQueue} connections=${totalConnections} uptime=${uptimeMin}min`,
+  );
+}, config.STATS_INTERVAL_MS);
+statsTimer.unref();
+
 server.listen(config.PORT, () => {
   console.log(`[server] listening on port ${config.PORT}`);
+  console.log(
+    `[server] limits: max ${config.MAX_CONNECTIONS} connections, ` +
+      `${config.MAX_CONNECTIONS_PER_IP}/IP, ` +
+      `${config.MAX_MESSAGES_PER_SECOND} msg/s; ` +
+      `origins: ${allowedOrigins.length ? allowedOrigins.join(', ') : 'any'}; ` +
+      `nickname check: ${config.GEMINI_API_KEY ? 'local + Gemini' : 'local only'}`,
+  );
 });
 
 // On restart/deploy tell clients the server is going away (code 1012).
 function shutdown() {
   clearInterval(heartbeat);
+  clearInterval(statsTimer);
   for (const ws of wss.clients) ws.close(1012, 'server restart');
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();

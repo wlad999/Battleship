@@ -23,6 +23,8 @@ const players = new Map();
 const rooms = new Map();
 // Ids of players waiting for a random opponent.
 const queue = [];
+// Total online games finished since the server started (for stats/logs).
+let gamesPlayed = 0;
 
 const PLAYER_ID_PATTERN = /^[\w-]{8,64}$/;
 const ROOM_ID_PATTERN = /^[\w-]{4,32}$/;
@@ -221,6 +223,7 @@ function finishGame(room, winnerId, reason) {
   room.winner = winnerId;
   room.turn = null;
   room.score[winnerId] = (room.score[winnerId] || 0) + 1;
+  gamesPlayed += 1;
 
   for (const pid of room.playerIds) {
     const youWon = pid === winnerId;
@@ -724,6 +727,7 @@ function getStats() {
     rooms: rooms.size,
     gamesInProgress: [...rooms.values()].filter((r) => r.status === 'playing').length,
     inQueue: queue.length,
+    gamesPlayed,
   };
 }
 
