@@ -2,6 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 
 const alerts = require('../src/alerts');
+const config = require('../src/config');
+const telegram = require('../src/telegram');
 
 // Capture console.error around a call (alerts always logs, with or without a
 // Telegram token configured).
@@ -58,6 +60,29 @@ test('a burst of errors is handled without throwing', () => {
   });
   const after = alerts.errorCounts();
   assert.strictEqual(after.server - before.server, 15);
+});
+
+test('a spike alert and the totals say which errors happened and how often', () => {
+  const sent = [];
+  const originalCall = telegram.call;
+  const originalNow = Date.now;
+  telegram.call = async (method, params) => sent.push(params.text);
+  config.TELEGRAM_CHAT_ID = '1';
+  // Step over the cooldown left by the tests above
+  Date.now = () => originalNow() + 2 * config.ERROR_BURST_WINDOW_MS;
+  try {
+    captureError(() => {
+      for (let i = 0; i < 7; i += 1) alerts.reportClientError({ message: 'often', path: '/' });
+      for (let i = 0; i < 3; i += 1) alerts.reportServerError(new Error('rare'), 'handling "shoot"');
+    });
+  } finally {
+    telegram.call = originalCall;
+    Date.now = originalNow;
+    config.TELEGRAM_CHAT_ID = '';
+  }
+  assert.strictEqual(sent.length, 1);
+  assert.match(sent[0], /10 errors[^]*7 × \[client\] often \(path: \/\)\n3 × \[server\] rare/);
+  assert.match(alerts.errorDetails(), /7 × \[client\] often/);
 });
 
 test('sendInfo logs the summary on one line', () => {

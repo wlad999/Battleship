@@ -192,6 +192,7 @@ const heartbeat = setInterval(() => {
 function sessionSummary(title) {
   const s = lobby.getStats();
   const e = alerts.errorCounts();
+  const details = alerts.errorDetails();
   const uptimeMin = Math.round((Date.now() - startedAt) / 60_000);
   return [
     title,
@@ -209,6 +210,7 @@ function sessionSummary(title) {
     `errors (server): ${e.server}`,
     `errors (client): ${e.client}`,
     `uptime: ${uptimeMin}min`,
+    ...(details ? ['', 'errors:', details] : []),
   ].join('\n');
 }
 
