@@ -48,13 +48,17 @@ const FALSE_ALARMS = ['хлеба', 'колеба', 'психуй', 'страх�
 // Digits used instead of letters ("pizd4" -> "pizda")
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b' };
 
+// The word check is very slow on long text without spaces, so longer words
+// are checked in pieces of this length
+const LONG_WORD = /\S{25}/g;
+
 function hasLocalBadWord(text) {
-  let lower = text.toLowerCase();
+  let lower = text.toLowerCase().replace(LONG_WORD, '$& ');
   for (const word of FALSE_ALARMS) lower = lower.replaceAll(word, ' ');
   // "х.у.й" and "х_у_й" count too
   const joined = lower.replace(/[._-]/g, '');
   const unleet = joined.replace(/[0-9]/g, (d) => LEET[d] ?? d);
-  return [lower, joined, unleet].some(
+  return [...new Set([lower, joined, unleet])].some(
     (variant) =>
       badWords.check(variant) ||
       EXTRA_WORDS.some((word) =>

@@ -50,11 +50,20 @@ export function useOnlineGame({ gameState, setGameState }) {
     onClose: (info) => handleCloseRef.current?.(info),
   });
 
+  // Leave the room. Without a connection the server still keeps us there:
+  // remember the room and leave it after the reconnect (see roomState)
+  const leftRoomRef = useRef(null);
+  const leaveRoom = useCallback(() => {
+    if (!send({ type: 'leave' }))
+      leftRoomRef.current = onlineRef.current.roomId;
+  }, [send]);
+
   const { attention, signalMatch } = useMatchSignal();
   const { closeNotice } = useNotice({ online, updateOnline });
   const profile = useProfile({ send });
   const invite = useInvite({
     send,
+    leaveRoom,
     onlineRef,
     setOnline,
     updateOnline,
@@ -70,6 +79,8 @@ export function useOnlineGame({ gameState, setGameState }) {
   });
   const battle = useOnlineBattle({
     send,
+    leaveRoom,
+    leftRoomRef,
     online,
     gameState,
     setGameState,

@@ -23,6 +23,7 @@ npm test        # unit tests + real games with two test clients
 | `PORT` | 8080 | Port (Render sets it) |
 | `ALLOWED_ORIGINS` | empty = all | Comma-separated sites allowed to connect |
 | `RECONNECT_TIMEOUT_MS` | 60000 | Time to come back before the opponent wins |
+| `INVITE_TIMEOUT_MS` | 1800000 | How long an invite link lives after its owner disconnects |
 | `HEARTBEAT_INTERVAL_MS` | 10000 | Ping interval for dead connections |
 | `PLACEMENT_TIMEOUT_MS` | 60000 | Time to place ships; then the client starts the battle itself |
 | `PLACEMENT_GRACE_MS` | 5000 | Extra server wait, then it places missing fleets randomly |
@@ -70,7 +71,7 @@ All messages are JSON objects with a `type`. Cells are indexes 0–99 (`row * 10
 | `setNick` | `nick` | Answers `welcome` with the new nick, or `nickRejected` (old nick stays) |
 | `ping` | | Connection check, answers `pong` (the client reconnects when no answer comes) |
 | `joinQueue` / `leaveQueue` | | Random opponent |
-| `setBusy` | `busy` | The player waits in the queue while playing the CPU: a match must be accepted |
+| `setBusy` | `busy` | The player is fighting the CPU: a queue match must be accepted |
 | `acceptMatch` / `declineMatch` | | Answer to `matchOffer` |
 | `createRoom` | | Game by link, answers `roomCreated` |
 | `joinRoom` | `roomId` | |

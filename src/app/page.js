@@ -61,6 +61,7 @@ export default function Home() {
       <OnlinePanel
         online={online}
         mode={gameState.mode}
+        started={started}
         isPlayerTurn={isPlayerTurn}
         winner={winner}
       />

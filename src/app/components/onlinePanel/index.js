@@ -7,10 +7,11 @@ import styles from './styles.module.scss';
 
 // Online game box: opponent-found prompts, opponent,
 // waiting messages and notices. Desktop: its own row between the buttons
-// and the fields (the row is always there, so the page does not jump).
+// and the fields (the row is always there, so the page does not jump);
+// during a battle above the enemy field, so it never covers the cells.
 // Phones: over the top of the enemy field (at its bottom on the end screen,
 // where the result text is at the top).
-function OnlinePanel({ online, mode, isPlayerTurn, winner }) {
+function OnlinePanel({ online, mode, started, isPlayerTurn, winner }) {
   const {
     phase,
     available,
@@ -76,6 +77,7 @@ function OnlinePanel({ online, mode, isPlayerTurn, winner }) {
       className={cls(styles.slot, {
         [styles.endScreen]: winner,
         [styles.labelRow]: inLabelRow,
+        [styles.battle]: started && !winner,
       })}
     >
       {hasContent && (

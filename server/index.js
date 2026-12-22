@@ -34,6 +34,10 @@ function clientIp(req) {
 }
 
 wss.on('connection', (ws, req) => {
+  // First of all: a broken packet on a socket without this listener
+  // (also one refused below) would crash the whole server
+  ws.on('error', (err) => console.error('[ws] connection error:', err.message));
+
   const { origin } = req.headers;
   if (allowedOrigins.length && !allowedOrigins.includes(origin)) {
     ws.close(1008, 'origin not allowed');
@@ -88,7 +92,6 @@ wss.on('connection', (ws, req) => {
     else connectionsByIp.delete(ip);
     lobby.handleDisconnect(ws);
   });
-  ws.on('error', (err) => console.error('[ws] connection error:', err.message));
 });
 
 // Drop connections that stopped answering (lost network, closed laptop).

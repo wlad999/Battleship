@@ -129,6 +129,10 @@
    statuses between them; rows do not stretch to the window height */
 @media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
   .container {
+    /* 28px more above the top row than on phones: room for the messages
+       over the enemy field (.battle in onlinePanel) */
+    --f: min(450px, 100svh - 78px, (100vw - 158px) / 2);
+    padding-top: 36px;
     max-width: calc(2 * var(--f) + 320px);
     margin: 0 auto;
     grid-template-rows: 28px auto auto;

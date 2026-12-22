@@ -28,5 +28,6 @@ export function useCpuAutoShoot({ gameState, setGameState }) {
     }, shootDelay);
 
     return () => clearTimeout(timer);
-  }, [isPlayerTurn, nextCpuShoot]);
+    // mode: an online match cancels the shot the CPU was about to make
+  }, [isPlayerTurn, nextCpuShoot, mode]);
 }

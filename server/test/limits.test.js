@@ -78,3 +78,15 @@ test('message flood closes the connection', async () => {
   for (let k = 0; k < 10; k++) ws.send(JSON.stringify({ type: 'ping' }));
   assert.strictEqual(await ws.closed, 1008);
 });
+
+test('a broken packet on a refused connection does not stop the server', async () => {
+  const sockets = [];
+  for (let k = 0; k < 3; k++) sockets.push(await openSocket());
+  const refused = await openSocket();
+  // bytes that are not a WebSocket frame
+  refused._socket.write(Buffer.from([0xff, 0xff, 0xff, 0xff]));
+  await refused.closed;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.strictEqual(serverProcess.exitCode, null);
+  for (const ws of sockets) ws.close();
+});

@@ -24,6 +24,8 @@ import {
 // The server decides every shot; this turns its answers into gameState.
 export function useOnlineBattle({
   send,
+  leaveRoom,
+  leftRoomRef,
   online,
   gameState,
   setGameState,
@@ -47,6 +49,7 @@ export function useOnlineBattle({
     stopAllSound();
     playSound('ocean');
     shotPendingRef.current = false;
+    endReasonRef.current = null;
     const playerBoard = createRandomBoard();
     setGameState((prev) => createOnlineSetup(prev, playerBoard));
   }, [setGameState]);
@@ -84,8 +87,8 @@ export function useOnlineBattle({
       ) {
         return;
       }
-      shotPendingRef.current = true;
-      send({ type: 'shoot', idx });
+      // no connection: nothing was sent, no answer to wait for
+      shotPendingRef.current = send({ type: 'shoot', idx });
     },
     [send],
   );
@@ -98,11 +101,11 @@ export function useOnlineBattle({
 
   const leave = useCallback(() => {
     playSound('button');
-    send({ type: 'leave' });
+    leaveRoom();
     stopAllSound();
     playSound('ocean');
     backToCpu();
-  }, [send, backToCpu]);
+  }, [leaveRoom, backToCpu]);
 
   // Connection lost: the sent shot will not get an answer
   const resetShot = useCallback(() => {
@@ -111,6 +114,11 @@ export function useOnlineBattle({
 
   const handlers = {
     welcome(msg, current) {
+      // The room of a finished game is closed: keep the end screen
+      if (!msg.roomId && current.phase === 'over') {
+        updateOnline({ opponentGone: true });
+        return;
+      }
       // The server lost our game (restart) or never had it
       // (a lost link while hosting: useInvite)
       if (
@@ -211,7 +219,6 @@ export function useOnlineBattle({
 
     rematchStart(msg) {
       startOnlineSetup();
-      endReasonRef.current = null;
       updateOnline({
         phase: 'placing',
         invitedBy: null,
@@ -224,9 +231,25 @@ export function useOnlineBattle({
       });
     },
 
-    // After a page reload: rebuild the game from the server
+    // After a page reload or a reconnect: rebuild the game from the server
     roomState(msg) {
-      setGameState((prev) => restoreOnlineGame(prev, msg));
+      // We left this room while there was no connection
+      if (msg.roomId === leftRoomRef.current) {
+        leftRoomRef.current = null;
+        send({ type: 'leave' });
+        return;
+      }
+      // Still waiting for a friend: a battle vs CPU goes on
+      if (msg.status === 'waiting') {
+        setOnline((prev) => ({
+          ...onlineFromRoomState(msg),
+          linkSent: prev.linkSent,
+        }));
+        return;
+      }
+      shotPendingRef.current = false;
+      const newBoard = createRandomBoard();
+      setGameState((prev) => restoreOnlineGame(prev, msg, newBoard));
       setOnline(onlineFromRoomState(msg));
     },
 

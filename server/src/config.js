@@ -11,6 +11,9 @@ module.exports = {
   PORT: readNumber('PORT', 8080),
   // How long a disconnected player can come back before the opponent wins.
   RECONNECT_TIMEOUT_MS: readNumber('RECONNECT_TIMEOUT_MS', 60_000),
+  // The same for a player who waits for a friend: a phone drops the
+  // connection while the link is being sent in a messenger.
+  INVITE_TIMEOUT_MS: readNumber('INVITE_TIMEOUT_MS', 30 * 60_000),
   // How often the server checks that connections are still alive.
   HEARTBEAT_INTERVAL_MS: readNumber('HEARTBEAT_INTERVAL_MS', 10_000),
   // Time to place ships; then the game starts with the current placement.

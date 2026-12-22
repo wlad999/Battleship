@@ -45,12 +45,9 @@ export function useQueue({
     updateOnline({ matchOffer: null });
   }, [send, updateOnline]);
 
-  // The server asks before matching us while we fight the CPU in the queue
+  // The server asks before matching us while we fight the CPU
   const busy =
-    queue.inQueue &&
-    gameState.started &&
-    !gameState.winner &&
-    gameState.mode !== MODE_ONLINE;
+    gameState.started && !gameState.winner && gameState.mode !== MODE_ONLINE;
   useEffect(() => {
     if (connected) send({ type: 'setBusy', busy });
   }, [busy, connected, send]);
@@ -59,6 +56,10 @@ export function useQueue({
   const resetQueue = useCallback(() => setQueue(initialQueue), []);
 
   const handlers = {
+    // No room: an offer from before a reconnect is over
+    welcome(msg) {
+      if (!msg.roomId) updateOnline({ matchOffer: null, waitingFor: null });
+    },
     queueStatus(msg) {
       setQueue({ waitingNick: msg.waitingNick, inQueue: msg.inQueue });
     },

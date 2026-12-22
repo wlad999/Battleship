@@ -126,11 +126,12 @@ export function createCpuSetup(prev, playerBoard, enemyBoard) {
   };
 }
 
-// Rebuild the game after a page reload from the server's room picture
-export function restoreOnlineGame(prev, room) {
-  let player = room.yourShips
-    ? createPlayerBoard(room.yourShips)
-    : prev[PLAYER];
+// Rebuild the game after a page reload or a reconnect from the server's room
+// picture. newBoard: own ships when the placement has just begun (the match
+// started while we were away, prev may be a battle vs CPU).
+export function restoreOnlineGame(prev, room, newBoard) {
+  let player = prev.mode === MODE_ONLINE ? prev[PLAYER] : newBoard;
+  if (room.yourShips) player = createPlayerBoard(room.yourShips);
   let enemy = createHiddenEnemy();
 
   room.shots.forEach((shot) => {

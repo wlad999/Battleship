@@ -35,9 +35,12 @@ export function useServerConnection({ onMessage, onClose }) {
     onCloseRef.current = onClose;
   });
 
+  // Returns false when there is no connection (the message is not sent)
   const send = useCallback((message) => {
     const ws = wsRef.current;
-    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+    if (ws?.readyState !== WebSocket.OPEN) return false;
+    ws.send(JSON.stringify(message));
+    return true;
   }, []);
 
   useEffect(() => {

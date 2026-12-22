@@ -117,3 +117,42 @@
     }
   }
 }
+
+// Desktop, during a battle: every message stands above the enemy field,
+// right of its label, so all cells stay free for shots
+@media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
+  .battle {
+    grid-area: eLabel;
+    // long messages grow up, into the free space above the top row
+    align-self: end;
+    justify-self: end;
+    max-width: calc(100% - 111px);
+    height: 28px;
+    align-items: flex-end;
+    margin: 0 6px 0 0;
+
+    .panel {
+      padding: 4px 10px;
+      gap: 0;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    // "Opponent found" question: the buttons stand next to the text
+    .panel:has(.row) {
+      flex-direction: row;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .row {
+      flex-shrink: 0;
+      gap: 4px;
+    }
+
+    .row .button {
+      padding: 3px 9px;
+      font-size: 12px;
+    }
+  }
+}

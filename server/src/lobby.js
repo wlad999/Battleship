@@ -14,7 +14,7 @@ const {
 } = require('./board');
 
 // player: { id, nick, ws, roomId, lastChatAt, leaveTimer, busy }
-// busy: waiting in the queue while playing the CPU; a match must be accepted
+// busy: fighting the CPU; a match from the queue must be accepted
 const players = new Map();
 // room: { id, playerIds, status, boards, turn, winner, shots, rematch, timer, score }
 // timer: { kind: 'confirm' | 'placing' | 'turn' | 'lastChance' | 'idle', deadline, handle } or null
@@ -381,7 +381,9 @@ function hello(ws, { playerId, nick }) {
   sendTo(player, queueStatusFor(player));
 
   const room = roomOf(player);
-  if (room) {
+  if (room?.status === 'confirming') {
+    sendConfirmState(room, player);
+  } else if (room) {
     sendTo(player, roomStateFor(room, player));
     sendTo(opponentOf(room, player.id), { type: 'opponentReconnected' });
   }
@@ -421,7 +423,7 @@ function leaveQueue(player) {
   removeFromQueue(player);
 }
 
-// The client tells whether a battle vs CPU is going on while it waits
+// The client tells whether a battle vs CPU is going on
 function setBusy(player, { busy }) {
   player.busy = Boolean(busy);
 }
@@ -431,13 +433,21 @@ function setBusy(player, { busy }) {
 function askToConfirm(room, waiting, joiner) {
   room.status = 'confirming';
   setRoomTimer(room, 'confirm', config.CONFIRM_TIMEOUT_MS, () => declineMatch(waiting));
-  sendTo(waiting, {
-    type: 'matchOffer',
-    opponentNick: displayName(joiner),
-    timeoutMs: config.CONFIRM_TIMEOUT_MS,
-  });
-  sendTo(joiner, { type: 'waitingForConfirm', opponentNick: displayName(waiting) });
+  sendConfirmState(room, waiting);
+  sendConfirmState(room, joiner);
   console.log(`[room ${room.id}] match: waiting for confirmation`);
+}
+
+// The question for the busy player, "wait" for the other one
+// (sent again after a reconnect)
+function sendConfirmState(room, player) {
+  const opponentNick = displayName(opponentOf(room, player.id));
+  if (room.playerIds[0] === player.id) {
+    const timeoutMs = Math.max(0, room.timer.deadline - Date.now());
+    sendTo(player, { type: 'matchOffer', opponentNick, timeoutMs });
+  } else {
+    sendTo(player, { type: 'waitingForConfirm', opponentNick });
+  }
 }
 
 function acceptMatch(player) {
@@ -492,6 +502,10 @@ function joinFriendRoom(player, { roomId }) {
   player.roomId = room.id;
   room.status = 'placing';
   announceMatch(room);
+
+  // The friend who sent the link is away: from now on the usual time to return
+  const host = opponentOf(room, player.id);
+  if (!host.ws) waitForReturn(host, room);
 }
 
 function leave(player) {
@@ -563,13 +577,14 @@ function chat(player, { text }) {
     sendTo(player, { type: 'error', code: 'chatTooFast' });
     return;
   }
+  // Refused messages count too: the check is slow
+  player.lastChatAt = now;
   const checked = checkChatText(text);
   if (!checked.ok) {
     sendTo(player, { type: 'chatRejected', reason: checked.reason });
     return;
   }
   const clean = checked.text;
-  player.lastChatAt = now;
 
   for (const pid of room.playerIds) {
     sendTo(players.get(pid), {
@@ -681,7 +696,11 @@ function handleDisconnect(ws) {
   player.ws = null;
   removeFromQueue(player);
 
-  const room = roomOf(player);
+  waitForReturn(player, roomOf(player));
+}
+
+// Give a disconnected player time to come back (reload, phone in the pocket).
+function waitForReturn(player, room) {
   if (room && ACTIVE_STATUSES.includes(room.status)) {
     sendTo(opponentOf(room, player.id), {
       type: 'opponentDisconnected',
@@ -689,11 +708,14 @@ function handleDisconnect(ws) {
     });
   }
 
-  // Give the player time to come back (reload, phone in the pocket).
-  player.leaveTimer = setTimeout(() => {
-    leaveRoom(player, 'timeout');
-    players.delete(player.id);
-  }, config.RECONNECT_TIMEOUT_MS);
+  clearTimeout(player.leaveTimer);
+  player.leaveTimer = setTimeout(
+    () => {
+      leaveRoom(player, 'timeout');
+      players.delete(player.id);
+    },
+    room?.status === 'waiting' ? config.INVITE_TIMEOUT_MS : config.RECONNECT_TIMEOUT_MS,
+  );
 }
 
 function getStats() {

@@ -13,6 +13,7 @@ const ERROR_NOTICES = {
 // stop waiting; and join a friend's room when the page opens with ?room=
 export function useInvite({
   send,
+  leaveRoom,
   onlineRef,
   setOnline,
   updateOnline,
@@ -42,9 +43,9 @@ export function useInvite({
 
   // Stop waiting for a friend; a game vs CPU in progress goes on
   const cancelInvite = useCallback(() => {
-    send({ type: 'leave' });
+    leaveRoom();
     setOnline(initialOnline);
-  }, [send, setOnline]);
+  }, [leaveRoom, setOnline]);
 
   // Resolves true when the link is in the clipboard
   const copyLink = useCallback(

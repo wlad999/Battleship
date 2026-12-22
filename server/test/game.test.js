@@ -21,6 +21,8 @@ test.before(async () => {
       ...process.env,
       PORT: String(PORT),
       RECONNECT_TIMEOUT_MS: '300',
+      INVITE_TIMEOUT_MS: '900',
+      CHAT_MIN_INTERVAL_MS: '50',
       PLACEMENT_TIMEOUT_MS: '300',
       PLACEMENT_GRACE_MS: '100',
       TURN_TIMEOUT_MS: '400',
@@ -187,6 +189,10 @@ test('invalid fleet, third player and chat', async () => {
 
   a.send({ type: 'chat', text: `hi ${'x'.repeat(500)}` });
   assert.strictEqual((await a.next('chatRejected')).reason, 'tooLong');
+  // a refused message counts for the pause between messages
+  a.send({ type: 'chat', text: 'too soon' });
+  assert.strictEqual((await a.next('error')).code, 'chatTooFast');
+  await new Promise((resolve) => setTimeout(resolve, 60));
   a.send({ type: 'chat', text: '  hi  there 👋 ' });
   const received = await b.next('chat');
   assert.strictEqual(received.from, 'opponent');
@@ -303,4 +309,55 @@ test('one connection cannot act as two players', async () => {
   a.send({ type: 'ping' });
   await a.next('pong');
   a.close();
+});
+
+test('busy player is asked again when the other one searches again', async () => {
+  const a = await connect('Busy3');
+  a.send({ type: 'setBusy', busy: true });
+  a.send({ type: 'joinQueue' });
+  await a.next('queueStatus');
+  const b = await connect('Comer3');
+  b.send({ type: 'joinQueue' });
+  await a.next('matchOffer');
+  b.send({ type: 'joinQueue' });
+  await a.next('matchCancelled');
+  await a.next('matchOffer');
+  a.close();
+  b.close();
+});
+
+test('match offer comes again after a reconnect', async () => {
+  const a = await connect('Busy4');
+  a.send({ type: 'setBusy', busy: true });
+  a.send({ type: 'joinQueue' });
+  const b = await connect('Comer4');
+  b.send({ type: 'joinQueue' });
+  await a.next('matchOffer');
+  a.close();
+  const back = await connect('Busy4', a.playerId);
+  const offer = await back.next('matchOffer');
+  assert.strictEqual(offer.opponentNick, 'Comer4');
+  assert.ok(offer.timeoutMs <= 400);
+  back.send({ type: 'acceptMatch' });
+  await back.next('matchFound');
+  back.close();
+  b.close();
+});
+
+test('invite link works while its owner is away; then the usual time to return', async () => {
+  const host = await connect('Host');
+  host.send({ type: 'createRoom' });
+  const { roomId } = await host.next('roomCreated');
+  host.close();
+  // longer than RECONNECT_TIMEOUT_MS, shorter than INVITE_TIMEOUT_MS
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  const friend = await connect('Friend');
+  friend.send({ type: 'joinRoom', roomId });
+  assert.strictEqual((await friend.next('matchFound')).opponentNick, 'Host');
+  await friend.next('opponentDisconnected');
+  const back = await connect('Host', host.playerId);
+  assert.strictEqual((await back.next('roomState')).status, 'placing');
+  await friend.next('opponentReconnected');
+  back.close();
+  friend.close();
 });
