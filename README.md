@@ -1,11 +1,38 @@
 # Battleship
 
-A browser Battleship game. Play against the computer, or against a friend
-online over WebSockets.
+A browser Battleship game. Play against the computer, a random opponent or a
+friend online.
 
-- **Live:** https://battleship-2kb1.vercel.app/
-- Client: Next.js 16 + React 19, plain JS and SCSS, deployed on Vercel.
-- Server: a Node WebSocket server for online play, deployed on Render.
+**[Play it live](https://battleship-2kb1.vercel.app/)**
+
+![Online battle on a desktop](.github/screenshots/desktop.webp)
+
+<img src=".github/screenshots/phone.webp" alt="Online battle on a phone" width="260">
+
+## Features
+
+- **Against the computer:** after a hit it looks for the rest of the ship.
+  You choose how fast it fires.
+- **Online:** play a random opponent or send a friend an invite link. No
+  sign-up, and your nickname can be changed.
+- **Connection lost?** Reload the page or come back within a minute, and the
+  battle continues where it stopped.
+- **No waiting forever:** every turn in an online game has a timer.
+- **Rematch** with the score kept between games.
+- Sounds, animations, and a layout for both desktop and phone.
+
+## How it works
+
+- **Client:** Next.js 16, React 19, plain JS and SCSS, on Vercel.
+- **Server:** Node with the `ws` library, on Render. All online games live in
+  memory, there is no database.
+- **The server is the referee.** It keeps both fleets and decides every shot.
+  The browser gets only the results, and the opponent's surviving ships are
+  revealed only after the game ends.
+- Games against the computer run entirely in the browser.
+- **Monitoring:** the server sends error alerts and usage stats to Telegram.
+  Players can write to the author through a Telegram bot.
+- **Tests:** client and server tests run in CI on every push and pull request.
 
 ## Firework added especially for Viktoriia Adonina
 
@@ -34,10 +61,6 @@ server/                   WebSocket multiplayer server (own package.json)
 
 .github/workflows/ci.yml  CI: lint, tests and build on every push and PR
 ```
-
-The server owns both fleets and decides every shot; clients only receive
-results, so the opponent's ships are never sent to the browser. Games against
-the computer run entirely in the browser and never reach the server.
 
 ## Development
 
