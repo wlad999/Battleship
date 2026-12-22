@@ -45,11 +45,11 @@ const ContactPanel = () => {
         />
         <button
           className={styles.contactButton}
-          aria-label="Open Telegram channel"
+          aria-label="Open Telegram bot"
           onClick={() => {
             playSound('delayButton-0');
             window.open(
-              'https://t.me/Wlad9999',
+              'https://t.me/battleship_command_bot',
               '_blank',
               'noopener,noreferrer',
             );
