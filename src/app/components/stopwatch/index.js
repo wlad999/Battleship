@@ -22,16 +22,15 @@ function Stopwatch() {
           />
         );
       })}
-      <line x1="100" y1="100" x2="100" y2="10" stroke="#999" strokeWidth="2">
-        <animateTransform
-          attributeName="transform"
-          type="rotate"
-          from="0 100 100"
-          to="360 100 100"
-          dur="6s"
-          repeatCount="indefinite"
-        />
-      </line>
+      <line
+        x1="100"
+        y1="100"
+        x2="100"
+        y2="10"
+        stroke="#999"
+        strokeWidth="2"
+        className={styles.hand}
+      />
     </svg>
   );
 }
