@@ -5,25 +5,27 @@ import { initSounds } from '@/audio/soundAssets.js';
 
 export function useAudioUnlock() {
   useEffect(() => {
-    let unlocked = false;
+    let soundsReady = false;
 
     const unlockAudio = async () => {
-      if (unlocked) return;
+      if (!soundsReady) {
+        soundsReady = true;
+        initSounds();
+      }
 
       try {
         if (audioContext.state === 'suspended') {
           await audioContext.resume();
         }
-
-        initSounds();
-        unlocked = true;
-        window.removeEventListener('click', unlockAudio);
+        window.removeEventListener('click', unlockAudio, true);
       } catch (err) {
         console.warn('Audio unlock failed:', err);
       }
     };
 
-    window.addEventListener('click', unlockAudio);
-    return () => window.removeEventListener('click', unlockAudio);
+    // Capture phase: runs before the clicked button, so the very first click
+    // ("start a battle") already has its sounds
+    window.addEventListener('click', unlockAudio, true);
+    return () => window.removeEventListener('click', unlockAudio, true);
   }, []);
 }

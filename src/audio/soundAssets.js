@@ -36,7 +36,7 @@ function connectSound(key, audio) {
 }
 
 // Calls onSettled when a short sound is ready or has failed
-function initSound(key, isLong, onSettled) {
+function initSound(key, { isLong, isSingle, onSettled }) {
   const path = `/sounds/${key}.mp3`;
   const audio = new Audio();
 
@@ -56,12 +56,15 @@ function initSound(key, isLong, onSettled) {
     audio.preload = 'none';
     connectSound(key, audio);
   } else {
-    // Short sounds must play at once, so they are used only when loaded
+    // Short sounds must play at once, so the random choice is only between the
+    // loaded ones. A sound with a single file has no choice: it is ready from
+    // the first click and plays as soon as it arrives
     audio.preload = 'auto';
+    if (isSingle) connectSound(key, audio);
     audio.addEventListener(
       'canplaythrough',
       () => {
-        connectSound(key, audio);
+        if (!isSingle) connectSound(key, audio);
         onSettled?.();
       },
       { once: true },
@@ -93,7 +96,11 @@ export function initSounds() {
     const isLong = Boolean(soundConfig[name]?.loop);
     for (let i = 0; i < count; i++) {
       if (!isLong) shortLeft += 1;
-      initSound(`${name}-${i}`, isLong, isLong ? undefined : onShortSettled);
+      initSound(`${name}-${i}`, {
+        isLong,
+        isSingle: count === 1,
+        onSettled: isLong ? undefined : onShortSettled,
+      });
     }
   });
 }
