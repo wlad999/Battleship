@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import { audioContext } from '@/audio/audioCore.js';
-import { initSoundsAsync } from '@/audio/soundAssets.js';
+import { initSounds } from '@/audio/soundAssets.js';
 
 export function useAudioUnlock() {
   useEffect(() => {
@@ -15,7 +15,7 @@ export function useAudioUnlock() {
           await audioContext.resume();
         }
 
-        initSoundsAsync();
+        initSounds();
         unlocked = true;
         window.removeEventListener('click', unlockAudio);
       } catch (err) {
