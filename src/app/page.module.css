@@ -100,12 +100,16 @@
 @media screen and (orientation: portrait) and (min-width: 768px),
   screen and (orientation: portrait) and (pointer: fine) {
   .container {
-    --free: calc(100svh - 114px);
-    --fe: min(450px, 100vw - 16px, var(--free) * 0.57);
+    --row: clamp(28px, 3svh, 44px);
+    --free: calc(100svh - 40px - 2.65 * var(--row));
+    --fe: min(100vw - 16px, var(--free) * 0.57);
     /* the last one leaves room for the two status columns */
     --fp: min(var(--free) - var(--fe), var(--fe) * 0.75, var(--fe) - 94px);
     /* 330px: the top row buttons must fit next to each other */
     max-width: max(var(--fe) + 16px, 330px);
+    grid-template-rows:
+      var(--row) var(--row) var(--fe) calc(0.65 * var(--row))
+      1fr;
     margin: 0 auto;
     /* page color around the centered page, to the window edges */
     box-shadow: 0 0 0 100vmax #3c5c4a;
@@ -147,24 +151,34 @@
 
 /* Desktop / tablet (same side-by-side layout as a landscape phone):
    the page is centered and no wider than the two fields plus the
-   statuses between them, side by side; rows do not stretch to the window
-   height */
+   statuses between them */
 @media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape),
   screen and (pointer: fine) and (orientation: landscape) {
   .container {
     /* 28px more above the top row than on phones: room for the messages
        over the enemy field (.battle in onlinePanel) */
-    --f: min(450px, 100svh - 78px, (100vw - 158px) / 2);
+    --row: clamp(28px, min(4svh, 2.4vw), 44px);
+    --f: min(100svh - 50px - var(--row), (100vw - max(158px, 11vw)) / 2);
     padding-top: 36px;
-    max-width: calc(2 * var(--f) + 290px);
+    max-width: calc(2.25 * var(--f) + 6px);
     margin: 0 auto;
-    grid-template-columns: var(--f) 1fr 1fr var(--f);
-    grid-template-rows: 28px auto;
-    grid-template-areas:
-      'eLabel . . pLabel'
-      'eField eStat pStat pField';
+    grid-template-rows: var(--row) auto 1fr;
     align-content: start;
     /* page color around the centered page, to the window edges */
     box-shadow: 0 0 0 100vmax #3c5c4a;
+  }
+}
+
+/* Monitor / laptop: room for the two statuses side by side, with big ships.
+   Narrower (tablets): one under the other. */
+@media screen and (min-width: 1200px) and (orientation: landscape) {
+  .container {
+    --f: min(100svh - 50px - var(--row), (100vw - 21vw) / 2);
+    max-width: calc(2.49 * var(--f) + 34px);
+    grid-template-columns: var(--f) 1fr 1fr var(--f);
+    grid-template-rows: var(--row) auto;
+    grid-template-areas:
+      'eLabel . . pLabel'
+      'eField eStat pStat pField';
   }
 }

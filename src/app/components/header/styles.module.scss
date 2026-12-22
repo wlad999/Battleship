@@ -137,15 +137,6 @@
   }
 }
 
-// Low window on a computer: the page is narrower, the buttons too
-@media screen and (orientation: portrait) and (pointer: fine) and (max-height: 700px) {
-  .button {
-    padding: 0 7px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-}
-
 @media #{$phone-landscape} {
   .turn,
   .startButtonContainer,
@@ -171,5 +162,33 @@
   .startButtonContainer,
   .toBattleWrapper {
     margin-right: 0;
+  }
+}
+
+@media #{$computer} {
+  .turn {
+    font-size: calc(0.7 * var(--row));
+    line-height: var(--row);
+  }
+
+  .button {
+    height: var(--row);
+    padding: 0 calc(0.4 * var(--row));
+    font-size: calc(0.48 * var(--row));
+    line-height: calc(var(--row) - 2px);
+    white-space: nowrap;
+  }
+
+  .result {
+    font-size: calc(0.65 * var(--row));
+  }
+}
+
+// Low window on a computer: the page is narrower, the buttons too
+@media screen and (orientation: portrait) and (pointer: fine) and (max-height: 700px) {
+  .button {
+    padding: 0 7px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 }

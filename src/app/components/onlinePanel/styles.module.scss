@@ -126,15 +126,15 @@
     // long messages grow up, into the free space above the top row
     align-self: end;
     justify-self: end;
-    max-width: calc(100% - 111px);
-    height: 28px;
+    max-width: calc(100% - 4.6 * var(--row));
+    height: var(--row);
     align-items: flex-end;
     margin: 0 6px 0 0;
 
     .panel {
       padding: 4px 10px;
       gap: 0;
-      font-size: 13px;
+      font-size: calc(0.46 * var(--row));
       line-height: 1.2;
     }
 
@@ -154,5 +154,13 @@
       padding: 3px 9px;
       font-size: 12px;
     }
+  }
+}
+
+// Messages outside a battle
+@media #{$computer} {
+  .slot:not(.battle) .panel,
+  .slot:not(.battle) .button {
+    font-size: calc(0.45 * var(--row));
   }
 }

@@ -7,5 +7,12 @@
 $phone-portrait: 'screen and (orientation: portrait)';
 $phone-landscape: 'screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse), screen and (pointer: fine) and (orientation: landscape), screen and (min-width: 768px) and (orientation: landscape)';
 $phone: '#{$phone-portrait}, #{$phone-landscape}';
+// One under the other on a computer or a tablet; comes after $phone
+$tall: 'screen and (orientation: portrait) and (min-width: 768px), screen and (orientation: portrait) and (pointer: fine)';
 // Side by side on a computer or a tablet; comes after $phone and adjusts it
 $desktop: 'screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape), screen and (pointer: fine) and (orientation: landscape)';
+// Both: texts and buttons are sized from --row, the height of the top row
+// (see src/app/page.module.css), so they grow with the window
+$computer: '#{$tall}, #{$desktop}';
+// Monitor / laptop; comes after $desktop and adjusts it
+$wide: 'screen and (min-width: 1200px) and (orientation: landscape)';

@@ -146,3 +146,23 @@
     display: none;
   }
 }
+
+@media #{$computer} {
+  .container h3 {
+    font-size: calc(0.6 * var(--row));
+    line-height: var(--row);
+  }
+}
+
+@media #{$tall} {
+  .player h3 {
+    line-height: calc(0.65 * var(--row));
+  }
+}
+
+@media #{$desktop} {
+  // left of the online, sound and menu buttons
+  .player h3 {
+    margin-right: calc(4.3 * var(--row) + 22px);
+  }
+}

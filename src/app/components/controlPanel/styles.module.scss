@@ -163,8 +163,7 @@
 
 // Tall window on a computer / tablet: the page is centered, so the buttons
 // stay at its right edge
-@media screen and (orientation: portrait) and (min-width: 768px),
-  screen and (orientation: portrait) and (pointer: fine) {
+@media #{$tall} {
   .wrapper {
     position: absolute;
   }
@@ -195,5 +194,31 @@
     position: absolute;
     top: 28px; // in line with the top row (see .container in page.module.css)
     right: 0;
+  }
+}
+
+@media #{$computer} {
+  .muteButton,
+  .statusButton {
+    width: var(--row);
+    height: var(--row);
+    font-size: calc(0.46 * var(--row));
+  }
+
+  .onlineButton {
+    height: var(--row);
+    font-size: calc(0.39 * var(--row));
+  }
+}
+
+@media #{$tall} {
+  .topBarClosed {
+    width: calc(2 * var(--row) + 22px);
+  }
+}
+
+@media #{$desktop} {
+  .onlineButton {
+    width: calc(2.3 * var(--row));
   }
 }

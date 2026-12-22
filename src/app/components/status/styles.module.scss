@@ -131,21 +131,41 @@
   }
 }
 
-// Desktop / tablet (landscape layout with room to spare): the two statuses
-// stand side by side between the fields, bigger than on phones
-@media #{$desktop} {
+// Computer / tablet, tall window: the statuses grow with the own field
+@media #{$tall} {
   .status {
-    --c: min(30px, 25cqi);
+    --c: min(25cqi, (var(--fp) - 48px) / 8.3);
   }
 
   .title {
-    font-size: 13px;
-    line-height: 20px;
-    margin-bottom: 4px;
+    font-size: calc(0.42 * var(--row));
+    line-height: calc(0.6 * var(--row));
+  }
+}
+
+// Tablet, small wide window: the enemy status stands above the own one,
+// between the fields. The ships are as big as the column and the height of
+// the fields allow (two titles and twenty ships)
+@media #{$desktop} {
+  .status {
+    --c: min(25cqi, (var(--f) - 52px - 1.5 * var(--row)) / 16.6);
+  }
+
+  .title {
+    font-size: min(0.55 * var(--row), 26cqi);
+    line-height: calc(0.75 * var(--row));
+    margin-bottom: 3px;
   }
 
   // The narrow column only fits "Enemy" / "Player"
   .titleSuffix {
     display: none;
+  }
+}
+
+// Monitor / laptop: the two statuses stand side by side, in full column width
+@media #{$wide} {
+  .status {
+    --c: 23.5cqi;
   }
 }
