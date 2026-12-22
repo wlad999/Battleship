@@ -46,6 +46,7 @@ function FieldCell({
       onClick={onClick}
       className={cls(styles.cell, {
         [styles.enemyField]: !isPlayer,
+        [styles.free]: !isPlayer && !item.targeted,
       })}
     >
       <CellEvents item={item} ship={ship} />

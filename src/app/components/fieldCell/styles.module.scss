@@ -11,7 +11,7 @@
 }
 
 .enemyField {
-  cursor: pointer;
+  cursor: default;
 
   &:focus {
     outline: 0.05px solid #225d53;
@@ -22,5 +22,17 @@
     outline: 3px solid #ffcc00;
     outline-offset: -3px;
     z-index: 4;
+  }
+}
+
+// Not shot yet: the mouse shows where the shot will go. The field sets the
+// values on the player's turn (canShoot in fieldView)
+.free {
+  cursor: var(--aim-cursor, default);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--aim-light, transparent);
+    }
   }
 }

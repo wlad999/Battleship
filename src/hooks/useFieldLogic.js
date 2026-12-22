@@ -64,7 +64,6 @@ export function useFieldLogic({
     showShips,
     handleClick,
     winner,
-    // online: a steady frame, the turn is easy to miss there
-    underFire: !isPlayer && mode === MODE_ONLINE && isPlayerTurn,
+    online: mode === MODE_ONLINE,
   };
 }

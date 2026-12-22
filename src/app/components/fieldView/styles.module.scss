@@ -24,7 +24,18 @@
   overflow: hidden;
   position: relative;
   z-index: 0;
-  border: 2px solid #555;
+  border: 2px solid #225d53; // same as the grid lines
+}
+
+.canShoot {
+  --aim-cursor: pointer;
+  --aim-light: rgba(255, 255, 255, 0.22);
+}
+
+// Online, the player's turn: an even green shadow around the field to shoot
+// at, a bit darker than the one of the ships in the status
+.myTurn {
+  box-shadow: 0 0 10px 2px rgba(105, 200, 80, 0.7);
 }
 
 .wrapper::before {
@@ -148,12 +159,6 @@
 }
 
 @media #{$computer} {
-  // Online, the player's turn: a calm frame around the field to shoot at
-  .myTurn {
-    border-color: #6fbf73;
-    box-shadow: 0 0 0 1px #6fbf73;
-  }
-
   .container h3 {
     font-size: calc(0.6 * var(--row));
     line-height: var(--row);

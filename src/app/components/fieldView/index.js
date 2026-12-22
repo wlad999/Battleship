@@ -19,7 +19,8 @@ function FieldView({
   showShips,
   handleClick,
   winner,
-  underFire,
+  isPlayerTurn,
+  online,
   zoom,
   setZoom,
 }) {
@@ -32,6 +33,7 @@ function FieldView({
   //   puts everything back and does not shoot. If not, it stays playable.
   const fieldZoomed = isPlayer && zoom?.target === ZOOM_FIELD;
   const statusZoomed = zoom?.target === ZOOM_STATUS;
+  const canShoot = !isPlayer && started && !winner && isPlayerTurn;
   const enemyBlocked = !isPlayer && !!zoom?.covers;
 
   const { activeIdx, handleKeyDown, handleFocus } = useFieldKeys();
@@ -73,7 +75,9 @@ function FieldView({
           [styles.zoomed]: fieldZoomed,
           [styles.dimmed]: isPlayer && statusZoomed,
           [styles.blocked]: enemyBlocked,
-          [styles.myTurn]: underFire && started && !winner,
+          [styles.canShoot]: canShoot,
+          // online: a green shadow, the turn is easy to miss there
+          [styles.myTurn]: canShoot && online,
         })}
         onClick={isPlayer ? handleOwnFieldClick : undefined}
         onClickCapture={isPlayer ? undefined : handleEnemyFieldClickCapture}
