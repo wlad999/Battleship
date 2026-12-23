@@ -120,6 +120,62 @@ describe('connection', () => {
   });
 });
 
+describe('coming back to the page', () => {
+  it('checks the connection at once and drops a dead one', () => {
+    const game = startGame();
+    const dead = socket;
+    dead.send = vi.fn(); // no answer to pings any more
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(dead.send).toHaveBeenCalledWith(JSON.stringify({ type: 'ping' }));
+    act(() => vi.advanceTimersByTime(5000));
+    expect(game.current.online.connected).toBe(false);
+  });
+});
+
+describe('messages at the wrong moment', () => {
+  const matchFound = {
+    type: 'matchFound',
+    roomId: 'room1',
+    opponentNick: 'Bob',
+    placingTimeoutMs: 60_000,
+  };
+
+  it('knows the opponent when two messages come before a render', () => {
+    const game = startGame();
+    act(() => {
+      socket.receive(matchFound);
+      socket.receive({ type: 'opponentDisconnected', timeoutMs: 60_000 });
+    });
+    expect(game.current.online.notice).toMatch(/^Bob lost connection/);
+  });
+
+  it('ignores the end of a game that was left without a connection', () => {
+    const game = startGame();
+    receive(matchFound);
+    act(() => game.current.online.ready());
+    act(() => socket.drop());
+    act(() => game.current.online.leave());
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => socket.open());
+
+    receive({ type: 'roomState', roomId: 'room1', status: 'playing' });
+    expect(sent('leave')).toHaveLength(1);
+    receive({ type: 'gameOver', youWon: false, reason: 'fled' });
+    expect(game.current.gameState.mode).toBe(MODE_CPU);
+    expect(game.current.gameState.winner).toBe(null);
+    expect(game.current.online.phase).toBe('off');
+  });
+
+  it('forgets a dead invite link before the next match', () => {
+    window.history.replaceState(null, '', '/?room=dead1');
+    const game = startGame();
+    expect(sent('joinRoom')).toHaveLength(1);
+    receive({ type: 'error', code: 'roomNotFound' });
+    receive(matchFound);
+    expect(game.current.online.invitedBy).toBe(null);
+  });
+});
+
 describe('placing ships', () => {
   it('sends the current placement by itself when the time is over', () => {
     const game = startGame();

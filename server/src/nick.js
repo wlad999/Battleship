@@ -110,13 +110,16 @@ async function askGemini(nick) {
 
 // ---------- public ----------
 
+// Text from a client message; anything that is not a string counts as empty
+function cleanText(raw) {
+  return typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim() : '';
+}
+
 // Returns { ok: true, nick } or { ok: false, reason }.
 // reason: 'tooLong' | 'badChars' | 'offensive'. An empty nick is fine:
 // the player then gets an automatic one (see autoNick).
 function checkNickLocal(raw) {
-  const nick = String(raw ?? '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const nick = cleanText(raw);
   if (!nick) return { ok: true, nick: '' };
   if (nick.length > config.NICK_MAX_LENGTH) return { ok: false, reason: 'tooLong' };
   if (!ALLOWED.test(nick)) return { ok: false, reason: 'badChars' };
@@ -147,9 +150,7 @@ function autoNick(playerId) {
 // Chat message: returns { ok: true, text } or { ok: false, reason }.
 // Local checks only (Gemini limits are too small for every message).
 function checkChatText(raw) {
-  const text = String(raw ?? '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = cleanText(raw);
   if (!text) return { ok: false, reason: 'empty' };
   if (text.length > config.CHAT_MAX_LENGTH) return { ok: false, reason: 'tooLong' };
   if (!CHAT_ALLOWED.test(text)) return { ok: false, reason: 'badChars' };

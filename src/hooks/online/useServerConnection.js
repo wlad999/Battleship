@@ -56,6 +56,8 @@ export function useServerConnection({ onMessage, onClose }) {
     let pingTimer = null;
     let pongTimer = null;
     let graceTimer = null;
+    // Asks the server for an answer; set for every open connection
+    let checkConnection = null;
     // Before the first connection a failed try is not "offline" yet (the
     // grace timer decides), unless the device itself has no network; after
     // it, a lost connection is
@@ -64,6 +66,7 @@ export function useServerConnection({ onMessage, onClose }) {
     const stopPing = () => {
       clearInterval(pingTimer);
       clearTimeout(pongTimer);
+      checkConnection = null;
     };
 
     const connect = () => {
@@ -86,11 +89,12 @@ export function useServerConnection({ onMessage, onClose }) {
         setConnected(true);
         setOffline(false);
         stopPing();
-        pingTimer = setInterval(() => {
+        checkConnection = () => {
           ws.send(JSON.stringify({ type: 'ping' }));
           clearTimeout(pongTimer);
           pongTimer = setTimeout(dropDeadConnection, PONG_TIMEOUT_MS);
-        }, PING_INTERVAL_MS);
+        };
+        pingTimer = setInterval(checkConnection, PING_INTERVAL_MS);
         ws.send(
           JSON.stringify({
             type: 'hello',
@@ -133,10 +137,14 @@ export function useServerConnection({ onMessage, onClose }) {
       ws.onclose = handleClose;
     };
 
-    // Phone back from the background, or the network is back:
-    // reconnect right away
+    // Phone back from the background, or the network is back: reconnect
+    // right away, or check a connection that may have died meanwhile
     const reconnectNow = () => {
-      if (document.visibilityState !== 'visible' || wsRef.current) return;
+      if (document.visibilityState !== 'visible') return;
+      if (wsRef.current) {
+        checkConnection?.();
+        return;
+      }
       clearTimeout(retryTimer);
       retryDelay = RECONNECT_MIN_MS;
       connect();

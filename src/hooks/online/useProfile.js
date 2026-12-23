@@ -15,6 +15,11 @@ export function useProfile({ send }) {
     [send],
   );
 
+  const clearNickError = useCallback(
+    () => setProfile((prev) => ({ ...prev, nickError: null })),
+    [],
+  );
+
   const handlers = {
     welcome(msg) {
       saveNick(msg.nick);
@@ -25,5 +30,5 @@ export function useProfile({ send }) {
     },
   };
 
-  return { profile, setNick, handlers };
+  return { profile, setNick, clearNickError, handlers };
 }

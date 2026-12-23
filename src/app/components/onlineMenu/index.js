@@ -30,6 +30,7 @@ function NickRow({ online }) {
   const startEdit = () => {
     playSound('menuButton-0');
     setDraft(nick);
+    online.clearNickError();
     setEditing(true);
   };
 

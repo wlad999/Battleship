@@ -100,6 +100,7 @@ export function useInvite({
     },
     error(msg) {
       if (ERROR_NOTICES[msg.code]) {
+        invitedRef.current = false;
         updateOnline({ notice: ERROR_NOTICES[msg.code] });
       }
     },

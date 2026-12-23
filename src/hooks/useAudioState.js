@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { playSound, setGlobalVolume } from '@/audio/soundManager.js';
 
+const DEFAULT_VOLUME = 0.5;
+
 export function useAudioState(started) {
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const savedVolume = parseFloat(localStorage.getItem('volume')) || 0.5;
+      const savedVolume =
+        parseFloat(localStorage.getItem('volume')) || DEFAULT_VOLUME;
       const savedMuted = localStorage.getItem('muted') === 'true';
 
       setVolume(savedVolume);
@@ -38,8 +41,11 @@ export function useAudioState(started) {
   const toggleMute = useCallback(() => {
     playSound('muteButton-0');
     const newMuted = !muted;
+    // The slider was moved to 0: sound on needs a volume that can be heard
+    const newVolume = volume || DEFAULT_VOLUME;
     setMuted(newMuted);
-    setGlobalVolume(newMuted ? 0 : volume);
+    setVolume(newVolume);
+    setGlobalVolume(newMuted ? 0 : newVolume);
     localStorage.setItem('muted', newMuted.toString());
   }, [muted, volume]);
 

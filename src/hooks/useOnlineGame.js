@@ -13,24 +13,47 @@ import { useServerConnection } from './online/useServerConnection';
 import { useShipPlacement } from './online/useShipPlacement';
 import { useSignal } from './online/useSignal';
 import { useTurnSignal } from './online/useTurnSignal';
-import { useLatest } from './useLatest';
+
+// Messages about the room we play in. They can still come right after we
+// left it, and must not touch the game vs CPU
+const ROOM_MESSAGES = new Set([
+  'opponentReady',
+  'gameStart',
+  'turnTimer',
+  'shotResult',
+  'gameOver',
+  'rematchRequested',
+  'rematchStart',
+  'opponentDisconnected',
+  'opponentReconnected',
+  'opponentLeft',
+]);
 
 // Online game. Puts the parts together (each part: its own server
 // messages and its own buttons) and keeps the state they share:
 // `online` (phase of the game, opponent, notice...).
 export function useOnlineGame({ gameState, setGameState }) {
-  const [online, setOnline] = useState(initialOnline);
-  // Latest value for callbacks and socket handlers
-  const onlineRef = useLatest(online);
+  const [online, setOnlineState] = useState(initialOnline);
+  // Latest value for callbacks and socket handlers. Set at once, not on the
+  // next render: server messages can come faster than React renders
+  const onlineRef = useRef(online);
+  const setOnline = useCallback((next) => {
+    onlineRef.current =
+      typeof next === 'function' ? next(onlineRef.current) : next;
+    setOnlineState(onlineRef.current);
+  }, []);
 
   // A notice set without noticeTransient stays until closed
-  const updateOnline = useCallback((changes) => {
-    const sticky =
-      'notice' in changes && !('noticeTransient' in changes)
-        ? { noticeTransient: false }
-        : null;
-    setOnline((prev) => ({ ...prev, ...changes, ...sticky }));
-  }, []);
+  const updateOnline = useCallback(
+    (changes) => {
+      const sticky =
+        'notice' in changes && !('noticeTransient' in changes)
+          ? { noticeTransient: false }
+          : null;
+      setOnline((prev) => ({ ...prev, ...changes, ...sticky }));
+    },
+    [setOnline],
+  );
 
   const backToCpu = useCallback(
     (notice = null) => {
@@ -39,7 +62,7 @@ export function useOnlineGame({ gameState, setGameState }) {
       setGameState((prev) => createCpuSetup(prev, playerBoard, enemyBoard));
       setOnline({ ...initialOnline, notice });
     },
-    [setGameState],
+    [setGameState, setOnline],
   );
 
   // Server messages go to the parts' handlers (set below, every render)
@@ -56,7 +79,7 @@ export function useOnlineGame({ gameState, setGameState }) {
   const leaveRoom = useCallback(() => {
     if (!send({ type: 'leave' }))
       leftRoomRef.current = onlineRef.current.roomId;
-  }, [send, onlineRef]);
+  }, [send]);
 
   const { attention, signal, clearSignal } = useSignal();
   const signalMatch = useCallback((title) => signal(title, 'sonar'), [signal]);
@@ -111,6 +134,7 @@ export function useOnlineGame({ gameState, setGameState }) {
   useEffect(() => {
     handleMessageRef.current = (msg) => {
       const current = onlineRef.current;
+      if (current.phase === 'off' && ROOM_MESSAGES.has(msg.type)) return;
       parts.forEach((part) => part.handlers[msg.type]?.(msg, current));
     };
     handleCloseRef.current = ({ openedElsewhere }) => {
@@ -133,6 +157,7 @@ export function useOnlineGame({ gameState, setGameState }) {
     canShare: invite.canShare,
     shareLink: invite.shareLink,
     setNick: profile.setNick,
+    clearNickError: profile.clearNickError,
     playWithFriend: invite.playWithFriend,
     joinQueue: queue.joinQueue,
     leaveQueue: queue.leaveQueue,

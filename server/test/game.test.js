@@ -372,3 +372,14 @@ test('invite link works while its owner is away; then the usual time to return',
   back.close();
   friend.close();
 });
+
+test('broken messages are refused, not counted as server errors', async () => {
+  const a = await connect('Al');
+  for (const type of ['__proto__', 'valueOf', 'toString', 'constructor']) {
+    a.send({ type });
+    assert.strictEqual((await a.next('error')).code, 'unknownType', type);
+  }
+  a.send({ type: 'setNick', nick: { toString: 1 } });
+  assert.strictEqual((await a.next('welcome')).nick, '');
+  a.close();
+});

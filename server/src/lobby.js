@@ -151,7 +151,8 @@ function handleMessage(ws, raw) {
       sendError(ws, 'helloFirst');
       return;
     }
-    const handler = handlers[message.type];
+    // Only own keys: "toString" and the like are not message types
+    const handler = Object.hasOwn(handlers, message.type) && handlers[message.type];
     if (!handler) {
       sendError(ws, 'unknownType');
       return;
