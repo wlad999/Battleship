@@ -224,3 +224,14 @@
     width: calc(2.3 * var(--row));
   }
 }
+
+// The open panel is a bit bigger than on phones
+@media #{$desktop} {
+  .wrapper:not(.topBarClosed) {
+    width: 291px;
+  }
+
+  .panelBody {
+    zoom: 1.18;
+  }
+}
