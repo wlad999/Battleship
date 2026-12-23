@@ -192,7 +192,9 @@
 @media #{$desktop} {
   .wrapper {
     position: absolute;
-    top: 28px; // in line with the top row (see .container in page.module.css)
+    top: calc(
+      var(--top) - 8px
+    ); // in line with the top row (see .container in page.module.css)
     right: 0;
   }
 }

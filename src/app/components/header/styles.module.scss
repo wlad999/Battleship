@@ -184,6 +184,44 @@
   }
 }
 
+// Side by side but too narrow for the buttons between the fields: one under
+// the other, in the middle of the space above the fields
+@media #{$desktop} {
+  .startButtonContainer {
+    --size: clamp(28px, 3.6vw, 36px);
+    position: relative;
+    // from the middle of the top row to the middle of that space
+    // (--top: page padding, 6px: gap to the fields)
+    top: calc((6px - var(--top)) / 2);
+    flex-direction: column;
+    gap: 8px;
+
+    .button {
+      height: var(--size);
+      padding: 0 calc(0.3 * var(--size));
+      font-size: calc(0.46 * var(--size));
+    }
+  }
+}
+
+// Monitor / laptop: before a battle the free space between the fields holds
+// the start buttons, level with the top of the fields. The statuses take
+// this place when the battle starts.
+@media #{$wide} {
+  .startButtonContainer {
+    grid-area: 2 / 2 / 3 / 4;
+    top: 0;
+    align-self: start;
+    gap: calc(0.6 * var(--row));
+
+    .button {
+      height: calc(1.65 * var(--row));
+      padding: 0 calc(0.75 * var(--row));
+      font-size: calc(0.64 * var(--row));
+    }
+  }
+}
+
 // Low window on a computer: the page is narrower, the buttons too
 @media screen and (orientation: portrait) and (pointer: fine) and (max-height: 700px) {
   .button {

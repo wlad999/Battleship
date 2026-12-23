@@ -155,11 +155,15 @@
 @media screen and (min-width: 768px) and (min-height: 501px) and (orientation: landscape),
   screen and (pointer: fine) and (orientation: landscape) {
   .container {
-    /* 28px more above the top row than on phones: room for the messages
-       over the enemy field (.battle in onlinePanel) */
+    /* space above the top row: room for the two start buttons (header) and
+       for the messages over the enemy field (.battle in onlinePanel) */
+    --top: 66px;
     --row: clamp(28px, min(4svh, 2.4vw), 44px);
-    --f: min(100svh - 50px - var(--row), (100vw - max(158px, 11vw)) / 2);
-    padding-top: 36px;
+    --f: min(
+      100svh - 14px - var(--top) - var(--row),
+      (100vw - max(158px, 11vw)) / 2
+    );
+    padding-top: var(--top);
     max-width: calc(2.25 * var(--f) + 6px);
     margin: 0 auto;
     grid-template-rows: var(--row) auto 1fr;
@@ -173,7 +177,9 @@
    Narrower (tablets): one under the other. */
 @media screen and (min-width: 1200px) and (orientation: landscape) {
   .container {
-    --f: min(100svh - 50px - var(--row), (100vw - 21vw) / 2);
+    /* the start buttons stand between the fields */
+    --top: 36px;
+    --f: min(100svh - 14px - var(--top) - var(--row), (100vw - 21vw) / 2);
     max-width: calc(2.49 * var(--f) + 34px);
     grid-template-columns: var(--f) 1fr 1fr var(--f);
     grid-template-rows: var(--row) auto;
