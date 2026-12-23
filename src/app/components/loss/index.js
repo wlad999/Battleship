@@ -53,7 +53,7 @@ function LossAnimation() {
           x="0"
           y="55"
           textAnchor="middle"
-          fontSize="6"
+          fontSize="4.8"
           fill="black"
           opacity="0"
           dominantBaseline="middle"

@@ -111,10 +111,7 @@ function Header({ gameState, setGameState, online }) {
               </button>
             )}
             {winner === ENEMY && !showShips && (
-              <button
-                className={cls(styles.button, styles.showShipsButton)}
-                onClick={handleShowShips}
-              >
+              <button className={styles.button} onClick={handleShowShips}>
                 Show all ships
               </button>
             )}

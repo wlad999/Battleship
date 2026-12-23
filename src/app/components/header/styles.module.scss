@@ -46,12 +46,11 @@
     box-shadow 0.2s ease,
     background-color 0.2s ease;
 
-  &:hover {
-    background-color: #5a5a58;
-    box-shadow:
-      0 4px 8px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 #5a5a58,
-      inset 0 -2px 1px rgba(0, 0, 0, 0.3);
+  // Mouse only: after a tap a phone keeps the hover color at that place
+  @media (hover: hover) {
+    &:hover {
+      background-color: #5a5a58;
+    }
   }
 
   &:active {
@@ -66,11 +65,6 @@
   background-color: #5a2e2e;
 }
 
-.showShipsButton {
-  background-color: #4e4e4c;
-  margin-left: 5px;
-}
-
 .toBattleWrapper {
   margin-bottom: 10px;
 }
@@ -82,7 +76,7 @@
   .turn {
     margin: 0;
     max-width: none;
-    font-size: 18px;
+    font-size: 15px; // a 20-letter nick and the timer fit next to the buttons
     line-height: 28px;
   }
 
@@ -103,10 +97,6 @@
     line-height: 26px;
   }
 
-  .showShipsButton {
-    margin-left: 0;
-  }
-
   // Win / lose text: a dark green box at the top of the enemy field, so it
   // reads well over hit ships and the lose animation
   .result {
@@ -120,6 +110,7 @@
     background-color: rgba(38, 61, 48, 0.8);
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
     text-align: center;
+    text-wrap: balance;
     font-size: 18px;
     line-height: 1.3;
     text-shadow: 0 1px 3px #000;
@@ -187,8 +178,11 @@
 // Side by side but too narrow for the buttons between the fields: one under
 // the other, in the middle of the space above the fields
 @media #{$desktop} {
-  .startButtonContainer {
+  .startButtonContainer,
+  .toBattleWrapper {
     --size: clamp(28px, 3.6vw, 36px);
+    // two buttons: the first one stays in place when the second one goes
+    min-height: calc(2 * var(--size) + 8px);
     position: relative;
     // from the middle of the top row to the middle of that space
     // (--top: page padding, 6px: gap to the fields)
@@ -206,9 +200,10 @@
 
 // Monitor / laptop: before a battle the free space between the fields holds
 // the start buttons, level with the top of the fields. The statuses take
-// this place when the battle starts.
+// this place when the battle starts; after it the buttons stand under them.
 @media #{$wide} {
-  .startButtonContainer {
+  .startButtonContainer,
+  .toBattleWrapper {
     grid-area: 2 / 2 / 3 / 4;
     top: 0;
     align-self: start;
@@ -219,6 +214,10 @@
       padding: 0 calc(0.75 * var(--row));
       font-size: calc(0.64 * var(--row));
     }
+  }
+
+  .toBattleWrapper {
+    top: calc(0.62 * var(--f));
   }
 }
 
