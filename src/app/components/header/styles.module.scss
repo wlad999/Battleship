@@ -27,7 +27,7 @@
 }
 
 .button {
-  font-family: 'Consolas', monospace;
+  font-family: var(--font-main);
   background-color: #3a4d3d;
   border: 1px solid #3f4a3f;
   color: #c2bfa3;

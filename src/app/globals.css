@@ -1,4 +1,7 @@
+/* Consolas: Windows, Menlo: iPhone and Mac, monospace: Android.
+   The menu panel has its own font. */
 :root {
+  --font-main: Consolas, Menlo, monospace;
   --background: #ffffff;
   --foreground: #e0dbc0;
 }
@@ -19,7 +22,7 @@ body {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Consolas', monospace;
+  font-family: var(--font-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
