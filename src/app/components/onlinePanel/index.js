@@ -105,7 +105,11 @@ function OnlinePanel({ online, mode, started, isPlayerTurn, winner }) {
           {notice && (
             <p className={styles.notice}>
               {notice}
-              <button className={styles.close} onClick={online.closeNotice}>
+              <button
+                className={styles.close}
+                onClick={online.closeNotice}
+                aria-label="Close message"
+              >
                 ✖
               </button>
             </p>

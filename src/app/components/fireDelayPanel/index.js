@@ -46,6 +46,8 @@ function FireDelayPanel({ onSetGameState, shootDelay, started }) {
                 className={cls(styles.delayButton, styles[color], {
                   [styles.active]: active,
                 })}
+                aria-label={`${labels[idx]}, ${val / 1000} seconds`}
+                aria-pressed={active}
                 title={`CPU fires delay ${val / 1000}s`}
               />
               <span className={styles.delayLabel}>{labels[idx]}</span>

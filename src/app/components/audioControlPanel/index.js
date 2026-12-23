@@ -25,7 +25,11 @@ function AudioControlPanel({
         />
       </div>
       <div className={styles.controls}>
-        <button onClick={onToggleMute} className={styles.toggleButton}>
+        <button
+          onClick={onToggleMute}
+          className={styles.toggleButton}
+          aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+        >
           {muted ? '🔇' : '🔊'}
         </button>
         <input

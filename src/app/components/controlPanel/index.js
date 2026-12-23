@@ -98,7 +98,11 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
           </button>
         )}
         {!panelOpen && (
-          <button onClick={toggleMute} className={styles.muteButton}>
+          <button
+            onClick={toggleMute}
+            className={styles.muteButton}
+            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+          >
             {muted ? '🔇' : '🔊'}
           </button>
         )}
@@ -108,7 +112,11 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
           </span>
         )}
 
-        <button onClick={togglePanel} className={styles.statusButton}>
+        <button
+          onClick={togglePanel}
+          className={styles.statusButton}
+          aria-label={panelOpen ? 'Close menu' : 'Open menu'}
+        >
           <span>{panelOpen ? '✖' : '≡'}</span>
         </button>
       </div>

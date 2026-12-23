@@ -60,12 +60,13 @@ function NickRow({ online }) {
           autoFocus
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button className={styles.small} type="submit">
+        <button className={styles.small} type="submit" aria-label="Save name">
           ✓
         </button>
         <button
           className={styles.small}
           type="button"
+          aria-label="Cancel"
           onClick={withSound(() => setEditing(false))}
         >
           ✖
