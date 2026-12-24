@@ -89,6 +89,19 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
       document.removeEventListener('pointerdown', handlePointerDown, true);
   }, [panelOpen]);
 
+  useEffect(() => {
+    if (!panelOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      playSound('menuButton-0');
+      setPanelOpen(false);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [panelOpen]);
+
   return (
     <div
       ref={wrapperRef}

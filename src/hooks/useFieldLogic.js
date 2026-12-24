@@ -11,6 +11,7 @@ export function useFieldLogic({
   gameState,
   setGameState,
   onlineShoot,
+  onEarlyShot,
 }) {
   const fieldKey = isPlayer ? PLAYER : ENEMY;
   const fieldState = gameState[fieldKey];
@@ -39,9 +40,12 @@ export function useFieldLogic({
       }
 
       const state = stateRef.current;
+      if (!state.started) {
+        onEarlyShot();
+        return;
+      }
       if (
         !state.isPlayerTurn ||
-        !state.started ||
         state.winner ||
         state[ENEMY].battleField[idx].targeted
       ) {
@@ -51,7 +55,7 @@ export function useFieldLogic({
       playPlayerShotSounds(result);
       setGameState((prev) => ({ ...prev, ...changes }));
     },
-    [isPlayer, setGameState, mode, onlineShoot, stateRef],
+    [isPlayer, setGameState, mode, onlineShoot, onEarlyShot, stateRef],
   );
 
   return {

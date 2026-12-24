@@ -5,13 +5,21 @@ import { useCountdown } from '@/hooks/useCountdown';
 
 import styles from './styles.module.scss';
 
-// Online game box: opponent-found prompts, opponent,
-// waiting messages and notices. Desktop: its own row between the buttons
-// and the fields (the row is always there, so the page does not jump);
+// Message box: opponent-found prompts, opponent, waiting messages and notices
+// of the online game, and the hint to start the battle first.
+// Desktop: its own row between the buttons and the fields (the row is always
+// there, so the page does not jump);
 // during a battle above the enemy field, so it never covers the cells.
 // Phones: over the top of the enemy field (at its bottom on the end screen,
 // where the result text is at the top).
-function OnlinePanel({ online, mode, started, isPlayerTurn, winner }) {
+function OnlinePanel({
+  online,
+  mode,
+  started,
+  isPlayerTurn,
+  winner,
+  startHint,
+}) {
   const {
     phase,
     available,
@@ -66,7 +74,7 @@ function OnlinePanel({ online, mode, started, isPlayerTurn, winner }) {
   // A running battle can't be left from here (closing the page works);
   // after the opponent left, the end screen has "To battle!" instead
   const canLeave = isOnline && phase !== 'playing' && !opponentGone;
-  const hasContent = lines.length || canLeave || notice;
+  const hasContent = lines.length || canLeave || notice || startHint;
   if (!available && !hasContent) return null;
   // Phones: the last-chance timer alone sits in the enemy label row,
   // so it never covers the field cells
@@ -101,6 +109,9 @@ function OnlinePanel({ online, mode, started, isPlayerTurn, winner }) {
             <button className={styles.button} onClick={online.leave}>
               leave the game
             </button>
+          )}
+          {startHint && (
+            <p className={styles.notice}>Press “start a battle” first</p>
           )}
           {notice && (
             <p className={styles.notice}>

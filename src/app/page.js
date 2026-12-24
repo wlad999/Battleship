@@ -11,6 +11,7 @@ import { useGameAudio } from '@/hooks/useGameAudio';
 import { useGameOverCheck } from '@/hooks/useGameOverCheck';
 import { useOnlineGame } from '@/hooks/useOnlineGame';
 import { useSavedBattle } from '@/hooks/useSavedBattle';
+import { useStartHint } from '@/hooks/useStartHint';
 import { useTabSignal } from '@/hooks/useTabSignal';
 import { initialGameState } from '@/state';
 
@@ -40,6 +41,7 @@ export default function Home() {
   useGameOverCheck({ gameState, setGameState });
   useCpuAutoShoot({ gameState, setGameState });
   useAudioUnlock();
+  const { startHint, showStartHint } = useStartHint(gameState);
   let waitingTitle = null;
   if (online.phase === 'hosting' && online.linkSent) {
     waitingTitle = 'Waiting for a friend…';
@@ -66,6 +68,7 @@ export default function Home() {
         started={started}
         isPlayerTurn={isPlayerTurn}
         winner={winner}
+        startHint={startHint}
       />
       <Animations
         winner={winner}
@@ -80,6 +83,7 @@ export default function Home() {
           zoom={zoom}
           setZoom={setZoom}
           onlineShoot={online.shoot}
+          onEarlyShot={showStartHint}
         />
         <Field
           gameState={gameState}

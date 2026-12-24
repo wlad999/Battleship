@@ -9,12 +9,14 @@ function Field({
   zoom,
   setZoom,
   onlineShoot,
+  onEarlyShot,
 }) {
   const logicResult = useFieldLogic({
     isPlayer,
     gameState,
     setGameState,
     onlineShoot,
+    onEarlyShot,
   });
 
   return <FieldView {...logicResult} zoom={zoom} setZoom={setZoom} />;
