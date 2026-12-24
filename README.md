@@ -16,7 +16,8 @@ friend online.
 - **Online:** play a random opponent or send a friend an invite link. No
   sign-up, and your nickname can be changed.
 - **Connection lost?** Reload the page or come back within a minute, and the
-  battle continues where it stopped.
+  battle continues where it stopped. A battle against the computer survives a
+  reload too.
 - **No waiting forever:** every turn in an online game has a timer.
 - **Rematch** with the score kept between games.
 - Sounds, animations, and a layout for both desktop and phone.

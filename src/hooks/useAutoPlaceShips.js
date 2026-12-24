@@ -24,13 +24,17 @@ export function useAutoPlaceShips({
     if (!isPlayer && modeRef.current === MODE_ONLINE) return;
 
     const { shipsStatus, filledField } = placeShipsOnField();
-    setGameState((prev) => ({
-      ...prev,
-      [fieldKey]: {
-        ...prev[fieldKey],
-        battleField: filledField,
-        shipsStatus,
-      },
-    }));
+    setGameState((prev) => {
+      // A saved battle was restored just now (useSavedBattle): keep its ships
+      if (prev.started) return prev;
+      return {
+        ...prev,
+        [fieldKey]: {
+          ...prev[fieldKey],
+          battleField: filledField,
+          shipsStatus,
+        },
+      };
+    });
   }, [placeShips, started, isPlayer, fieldKey, setGameState, modeRef]);
 }

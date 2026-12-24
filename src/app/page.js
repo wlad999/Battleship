@@ -10,6 +10,7 @@ import { useCpuAutoShoot } from '@/hooks/useCpuAutoShoot';
 import { useGameAudio } from '@/hooks/useGameAudio';
 import { useGameOverCheck } from '@/hooks/useGameOverCheck';
 import { useOnlineGame } from '@/hooks/useOnlineGame';
+import { useSavedBattle } from '@/hooks/useSavedBattle';
 import { useTabSignal } from '@/hooks/useTabSignal';
 import { initialGameState } from '@/state';
 
@@ -34,6 +35,7 @@ export default function Home() {
     if (!started) setZoom(null);
   }
 
+  useSavedBattle({ gameState, setGameState });
   const online = useOnlineGame({ gameState, setGameState });
   useGameOverCheck({ gameState, setGameState });
   useCpuAutoShoot({ gameState, setGameState });
