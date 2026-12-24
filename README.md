@@ -13,12 +13,15 @@ friend online.
 
 - **Against the computer:** after a hit it looks for the rest of the ship.
   You choose how fast it fires.
+- **Place your ships by hand:** drag a ship to move it, click or tap it to turn
+  it. The ships in the way move aside.
 - **Online:** play a random opponent or send a friend an invite link. No
   sign-up, and your nickname can be changed.
 - **Connection lost?** Reload the page or come back within a minute, and the
   battle continues where it stopped. A battle against the computer survives a
   reload too.
 - **No waiting forever:** every turn in an online game has a timer.
+- **Surrender** at any moment of the battle.
 - **Rematch** with the score kept between games.
 - Sounds, animations, and a layout for both desktop and phone.
 

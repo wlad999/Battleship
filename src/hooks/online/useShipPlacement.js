@@ -4,9 +4,9 @@ import { playSound, stopAllSound } from '@/audio/soundManager';
 import { ENEMY, PLAYER } from '@/constants';
 import { useLatest } from '@/hooks/useLatest';
 import {
+  createNextBoard,
   createOnlineSetup,
   createPlayerBoard,
-  createRandomBoard,
   getFleetToSend,
   keepShipsLook,
 } from '@/online/onlineBoard';
@@ -32,9 +32,9 @@ export function useShipPlacement({
     stopAllSound();
     playSound('ocean');
     resetBattle();
-    const playerBoard = createRandomBoard();
+    const playerBoard = createNextBoard(stateRef.current);
     setGameState((prev) => createOnlineSetup(prev, playerBoard));
-  }, [setGameState, resetBattle]);
+  }, [setGameState, resetBattle, stateRef]);
 
   const ready = useCallback(() => {
     const fleet = getFleetToSend(stateRef.current[PLAYER].shipsStatus);

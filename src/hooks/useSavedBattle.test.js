@@ -9,16 +9,26 @@ import { initialGameState } from '@/state';
 
 import { useAutoPlaceShips } from './useAutoPlaceShips';
 import { useSavedBattle } from './useSavedBattle';
+import { useSavedFleet } from './useSavedFleet';
 
-// Opens the page: both fleets are placed, then the saved battle comes back
+// Opens the page: both fleets are placed, then the saved fleet or battle
+// comes back
 function openPage() {
   const view = renderHook(
     () => {
       const [gameState, setGameState] = useState(initialGameState);
-      const { placeShips, started, mode } = gameState;
-      const common = { placeShips, started, mode, setGameState };
-      useAutoPlaceShips({ ...common, isPlayer: true, fieldKey: PLAYER });
-      useAutoPlaceShips({ ...common, isPlayer: false, fieldKey: ENEMY });
+      const isEmpty = (side) => !gameState[side].battleField.length;
+      useAutoPlaceShips({
+        fieldKey: PLAYER,
+        isEmpty: isEmpty(PLAYER),
+        setGameState,
+      });
+      useAutoPlaceShips({
+        fieldKey: ENEMY,
+        isEmpty: isEmpty(ENEMY),
+        setGameState,
+      });
+      useSavedFleet({ gameState, setGameState });
       useSavedBattle({ gameState, setGameState });
       return { gameState, setGameState };
     },
@@ -67,5 +77,27 @@ describe('useSavedBattle', () => {
     const { started, [PLAYER]: player } = openPage().state();
     expect(started).toBe(false);
     expect(player.battleField).toHaveLength(100);
+  });
+});
+
+describe('useSavedFleet', () => {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(cleanup);
+
+  it('keeps the ships where they were placed after a reload', () => {
+    const page = openPage();
+    const before = page.state()[PLAYER];
+    page.close();
+    expect(openPage().state()[PLAYER].battleField).toEqual(
+      before.battleField.map(({ idx, targeted, shipId }) =>
+        shipId ? { idx, targeted, shipId } : { idx, targeted },
+      ),
+    );
+  });
+
+  it('forgets the fleet once the battle has started', () => {
+    const page = openPage();
+    page.change({ started: true });
+    expect(sessionStorage.getItem('fleet')).toBeNull();
   });
 });

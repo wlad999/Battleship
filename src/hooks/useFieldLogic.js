@@ -17,16 +17,12 @@ export function useFieldLogic({
   const fieldState = gameState[fieldKey];
   const { battleField, shipsStatus, lastHitId } = fieldState;
 
-  const { isPlayerTurn, winner, placeShips, started, showShips, mode } =
-    gameState;
+  const { isPlayerTurn, winner, started, showShips, mode } = gameState;
 
   useAutoPlaceShips({
-    isPlayer,
-    placeShips,
-    started,
     fieldKey,
+    isEmpty: !battleField.length,
     setGameState,
-    mode,
   });
 
   const stateRef = useLatest(gameState);

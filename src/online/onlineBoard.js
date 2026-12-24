@@ -116,8 +116,17 @@ export function createRandomBoard() {
   return { battleField: filledField, shipsStatus, lastHitId: null };
 }
 
-// Fresh online game (new match or rematch): new random placement,
-// the enemy fleet is hidden, nobody shoots until the server says so.
+// Own fleet for the next game: the ships stay where the player put them.
+// After an online battle a random one: the opponent has seen the old places.
+export function createNextBoard({ mode, started, [PLAYER]: player }) {
+  const ships = Object.values(player.shipsStatus);
+  if (!ships.length || (mode === MODE_ONLINE && started)) {
+    return createRandomBoard();
+  }
+  return createPlayerBoard(ships);
+}
+
+// Fresh online game (new match or rematch): the enemy fleet is hidden, nobody shoots until the server says so.
 export function createOnlineSetup(prev, playerBoard) {
   return {
     ...initialGameState,
@@ -140,11 +149,9 @@ export function createCpuSetup(prev, playerBoard, enemyBoard) {
 }
 
 // Rebuild the game after a page reload or a reconnect from the server's room
-// picture. newBoard: own ships when the placement has just begun (the match
-// started while we were away, prev may be a battle vs CPU).
+// picture. newBoard: own ships while they are not on the server yet.
 export function restoreOnlineGame(prev, room, newBoard) {
-  let player = prev.mode === MODE_ONLINE ? prev[PLAYER] : newBoard;
-  if (room.yourShips) player = createPlayerBoard(room.yourShips);
+  let player = room.yourShips ? createPlayerBoard(room.yourShips) : newBoard;
   let enemy = createHiddenEnemy();
 
   room.shots.forEach((shot) => {

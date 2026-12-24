@@ -3,6 +3,7 @@ import cls from 'classnames';
 import { playSound, stopAllSound } from '@/audio/soundManager';
 import { ENEMY, MODE_ONLINE, PLAYER } from '@/constants';
 import { useCountdown } from '@/hooks/useCountdown';
+import { createRandomBoard } from '@/online/onlineBoard';
 import { initialGameState } from '@/state';
 
 import SurrenderButton from '../surrenderButton';
@@ -33,10 +34,8 @@ function Header({ gameState, setGameState, online }) {
 
   const handlePlaceShips = () => {
     playSound('button');
-    setGameState((prev) => ({
-      ...prev,
-      placeShips: prev.placeShips === null ? true : !prev.placeShips,
-    }));
+    const board = createRandomBoard();
+    setGameState((prev) => ({ ...prev, [PLAYER]: board }));
   };
 
   const handleRestart = () => {

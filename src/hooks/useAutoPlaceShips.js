@@ -1,40 +1,16 @@
 import { useEffect } from 'react';
 
-import { MODE_ONLINE } from '@/constants';
-import { placeShipsOnField } from '@/gameLogic';
+import { createRandomBoard } from '@/online/onlineBoard';
 
-import { useLatest } from './useLatest';
-
-export function useAutoPlaceShips({
-  isPlayer,
-  placeShips,
-  started,
-  fieldKey,
-  setGameState,
-  mode,
-}) {
-  // Not a reason to place ships again: whoever changes the mode sets the boards
-  const modeRef = useLatest(mode);
-
+// A field without a fleet (the page has just opened, or "To battle!") gets a
+// random one. All other changes of a fleet set the board themselves.
+export function useAutoPlaceShips({ fieldKey, isEmpty, setGameState }) {
   useEffect(() => {
-    if ((!isPlayer && placeShips !== null) || started) {
-      return;
-    }
-    // Online: the enemy fleet is on the server, not here
-    if (!isPlayer && modeRef.current === MODE_ONLINE) return;
-
-    const { shipsStatus, filledField } = placeShipsOnField();
-    setGameState((prev) => {
-      // A saved battle was restored just now (useSavedBattle): keep its ships
-      if (prev.started) return prev;
-      return {
-        ...prev,
-        [fieldKey]: {
-          ...prev[fieldKey],
-          battleField: filledField,
-          shipsStatus,
-        },
-      };
-    });
-  }, [placeShips, started, isPlayer, fieldKey, setGameState, modeRef]);
+    if (!isEmpty) return;
+    const board = createRandomBoard();
+    setGameState((prev) =>
+      // A saved battle or fleet was restored just now: keep its ships
+      prev[fieldKey].battleField.length ? prev : { ...prev, [fieldKey]: board },
+    );
+  }, [fieldKey, isEmpty, setGameState]);
 }

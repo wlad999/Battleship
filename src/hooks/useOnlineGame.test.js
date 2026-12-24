@@ -7,7 +7,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ENEMY, MODE_CPU, MODE_ONLINE, PLAYER } from '@/constants';
-import { getFleetToSend } from '@/online/onlineBoard';
+import { createRandomBoard, getFleetToSend } from '@/online/onlineBoard';
 import { initialGameState } from '@/state';
 
 import { useOnlineGame } from './useOnlineGame';
@@ -57,7 +57,10 @@ const receive = (message) => act(() => socket.receive(message));
 
 function startGame() {
   const view = renderHook(() => {
-    const [gameState, setGameState] = useState(initialGameState);
+    const [gameState, setGameState] = useState(() => ({
+      ...initialGameState,
+      [PLAYER]: createRandomBoard(),
+    }));
     const online = useOnlineGame({ gameState, setGameState });
     return { gameState, online };
   });
@@ -86,6 +89,7 @@ beforeEach(() => {
   vi.stubGlobal('WebSocket', FakeWebSocket);
   vi.stubEnv('NEXT_PUBLIC_WS_URL', 'ws://test');
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 afterEach(() => {
@@ -359,5 +363,61 @@ describe('the end', () => {
     receive({ type: 'welcome', nick: '', autoNick: 'Sailor 10', roomId: null });
     expect(game.current.gameState.mode).toBe(MODE_CPU);
     expect(game.current.online.phase).toBe('off');
+  });
+});
+
+describe('ships placed before the match', () => {
+  const matchFound = {
+    type: 'matchFound',
+    roomId: 'room1',
+    opponentNick: 'Bob',
+    placingTimeoutMs: 60_000,
+  };
+  const fleetOf = (game) =>
+    getFleetToSend(game.current.gameState[PLAYER].shipsStatus);
+
+  it('stay in place when the opponent comes or leaves', () => {
+    const game = startGame();
+    const fleet = fleetOf(game);
+    receive(matchFound);
+    expect(game.current.gameState.mode).toBe(MODE_ONLINE);
+    expect(fleetOf(game)).toEqual(fleet);
+
+    receive({ type: 'opponentLeft', reason: 'left' });
+    expect(game.current.gameState.mode).toBe(MODE_CPU);
+    expect(fleetOf(game)).toEqual(fleet);
+  });
+
+  it('are placed anew for a rematch', () => {
+    const game = startBattle();
+    const fleet = fleetOf(game);
+    receive({ type: 'gameOver', youWon: true, reason: 'surrendered' });
+    receive({ type: 'rematchStart', placingTimeoutMs: 60_000 });
+    expect(fleetOf(game)).not.toEqual(fleet);
+  });
+});
+
+describe('page reload while searching for an opponent', () => {
+  const status = (inQueue) => ({
+    type: 'queueStatus',
+    waitingNick: null,
+    inQueue,
+  });
+
+  it('goes on searching', () => {
+    startGame();
+    receive(status(true));
+    cleanup();
+    startGame();
+    expect(sent('joinQueue')).toHaveLength(1);
+  });
+
+  it('does not search after the search was stopped', () => {
+    startGame();
+    receive(status(true));
+    receive(status(false));
+    cleanup();
+    startGame();
+    expect(sent('joinQueue')).toHaveLength(0);
   });
 });

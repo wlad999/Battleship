@@ -2,8 +2,13 @@ import { useEffect } from 'react';
 
 import { audioContext } from '@/audio/audioCore.js';
 import { initSounds } from '@/audio/soundAssets.js';
+import { playSound } from '@/audio/soundManager.js';
 
-export function useAudioUnlock() {
+import { useLatest } from './useLatest';
+
+export function useAudioUnlock({ inBattle }) {
+  const inBattleRef = useLatest(inBattle);
+
   useEffect(() => {
     let soundsReady = false;
 
@@ -11,6 +16,8 @@ export function useAudioUnlock() {
       if (!soundsReady) {
         soundsReady = true;
         initSounds();
+        // The battle came back after a page reload: no sounds were ready then
+        if (inBattleRef.current) playSound('ocean');
       }
 
       try {
@@ -27,5 +34,5 @@ export function useAudioUnlock() {
     // ("start a battle") already has its sounds
     window.addEventListener('click', unlockAudio, true);
     return () => window.removeEventListener('click', unlockAudio, true);
-  }, []);
+  }, [inBattleRef]);
 }

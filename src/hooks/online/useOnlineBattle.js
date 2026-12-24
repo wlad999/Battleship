@@ -7,7 +7,7 @@ import { useLatest } from '@/hooks/useLatest';
 import {
   applyShotToEnemy,
   applyShotToPlayer,
-  createRandomBoard,
+  createNextBoard,
   restoreOnlineGame,
   revealEnemyFleet,
 } from '@/online/onlineBoard';
@@ -169,7 +169,7 @@ export function useOnlineBattle({
         return;
       }
       shotPendingRef.current = false;
-      const newBoard = createRandomBoard();
+      const newBoard = createNextBoard(stateRef.current);
       setGameState((prev) => restoreOnlineGame(prev, msg, newBoard));
       setOnline(onlineFromRoomState(msg));
     },

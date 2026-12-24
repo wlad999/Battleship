@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { createCpuSetup, createRandomBoard } from '@/online/onlineBoard';
+import {
+  createCpuSetup,
+  createNextBoard,
+  createRandomBoard,
+} from '@/online/onlineBoard';
 import { initialOnline, noticeToShow } from '@/online/onlineState';
 
 import { useInvite } from './online/useInvite';
@@ -13,6 +17,7 @@ import { useServerConnection } from './online/useServerConnection';
 import { useShipPlacement } from './online/useShipPlacement';
 import { useSignal } from './online/useSignal';
 import { useTurnSignal } from './online/useTurnSignal';
+import { useLatest } from './useLatest';
 
 // Messages about the room we play in. They can still come right after we
 // left it, and must not touch the game vs CPU
@@ -55,14 +60,15 @@ export function useOnlineGame({ gameState, setGameState }) {
     [setOnline],
   );
 
+  const stateRef = useLatest(gameState);
   const backToCpu = useCallback(
     (notice = null) => {
-      const playerBoard = createRandomBoard();
+      const playerBoard = createNextBoard(stateRef.current);
       const enemyBoard = createRandomBoard();
       setGameState((prev) => createCpuSetup(prev, playerBoard, enemyBoard));
       setOnline({ ...initialOnline, notice });
     },
-    [setGameState, setOnline],
+    [setGameState, setOnline, stateRef],
   );
 
   // Server messages go to the parts' handlers (set below, every render)

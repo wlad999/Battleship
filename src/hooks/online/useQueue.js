@@ -8,6 +8,9 @@ import {
   initialQueue,
   transientNotice,
 } from '@/online/onlineState';
+import { readSession, writeSession } from '@/utils';
+
+const SEARCHING_KEY = 'searching';
 
 // Random opponent: the queue, and the "opponent found, switch?" question
 // when someone comes while the player fights the CPU
@@ -20,8 +23,14 @@ export function useQueue({
   signalMatch,
 }) {
   const [queue, setQueue] = useState(initialQueue);
-  // Searching when the connection was lost: search again after it is back
+  // Searching when the connection was lost or the page was reloaded: search
+  // again once connected
   const searchAgainRef = useRef(false);
+  useEffect(() => {
+    // An invite link was opened: the friend's game comes first
+    const invited = new URLSearchParams(window.location.search).has('room');
+    searchAgainRef.current = !invited && Boolean(readSession(SEARCHING_KEY));
+  }, []);
 
   // Sounds of these two buttons are played by the online menu
   const joinQueue = useCallback(() => {
@@ -59,6 +68,7 @@ export function useQueue({
     ({ openedElsewhere }) => {
       searchAgainRef.current =
         !openedElsewhere && (searchAgainRef.current || queue.inQueue);
+      if (openedElsewhere) writeSession(SEARCHING_KEY, null);
       setQueue(initialQueue);
     },
     [queue.inQueue],
@@ -74,6 +84,7 @@ export function useQueue({
     },
     queueStatus(msg) {
       setQueue({ waitingNick: msg.waitingNick, inQueue: msg.inQueue });
+      writeSession(SEARCHING_KEY, msg.inQueue || null);
     },
     // We wait in the queue and fight the CPU: someone came, switch?
     matchOffer(msg) {

@@ -110,3 +110,31 @@ test('random opponents meet in the queue; one leaves, the other is told', async 
   await click(second, 'leave the game');
   await expect(first.getByText('left the game.')).toBeVisible();
 });
+
+// In this file on purpose: its tests run one by one, so two of them never meet
+// in the queue
+test('the battle and the search go on after a reload, with the ocean sound', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.played = [];
+    const { play } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = function () {
+      window.played.push(this.src.split('/').pop());
+      return play.call(this);
+    };
+  });
+  await page.goto('/');
+  await click(page, 'start a battle');
+  await click(page, 'online');
+  await click(page, 'Play random');
+  await expect(page.getByText('Searching…')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: / turn/ })).toBeVisible();
+  await click(page, 'online');
+  expect(await page.evaluate(() => window.played)).toContain('ocean-0.mp3');
+  // Stops the search too, or the next test would meet this player
+  await click(page, 'Searching…');
+  await expect(page.getByText('Play random')).toBeVisible();
+});

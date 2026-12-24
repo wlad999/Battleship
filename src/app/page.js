@@ -12,6 +12,7 @@ import { useGameAudio } from '@/hooks/useGameAudio';
 import { useGameOverCheck } from '@/hooks/useGameOverCheck';
 import { useOnlineGame } from '@/hooks/useOnlineGame';
 import { useSavedBattle } from '@/hooks/useSavedBattle';
+import { useSavedFleet } from '@/hooks/useSavedFleet';
 import { useStartHint } from '@/hooks/useStartHint';
 import { useTabSignal } from '@/hooks/useTabSignal';
 import { initialGameState } from '@/state';
@@ -38,11 +39,12 @@ export default function Home() {
   }
 
   useCloseZoom({ zoom, setZoom, started });
+  useSavedFleet({ gameState, setGameState });
   useSavedBattle({ gameState, setGameState });
   const online = useOnlineGame({ gameState, setGameState });
   useGameOverCheck({ gameState, setGameState });
   useCpuAutoShoot({ gameState, setGameState });
-  useAudioUnlock();
+  useAudioUnlock({ inBattle: started && !winner });
   const { startHint, showStartHint } = useStartHint(gameState);
   // Online: until "start a battle", then the fleet is on the server
   const canPlaceShips =
