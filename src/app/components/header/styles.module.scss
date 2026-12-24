@@ -298,6 +298,13 @@
   }
 }
 
+// Narrow phones (360px): both start buttons fit left of the sound button
+@media screen and (orientation: portrait) and (max-width: 374px) {
+  .startButtonContainer .button {
+    padding: 0 7px;
+  }
+}
+
 // Low window on a computer: the page is narrower, the buttons too
 @media screen and (orientation: portrait) and (pointer: fine) and (max-height: 700px) {
   .button {
