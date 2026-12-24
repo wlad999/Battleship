@@ -46,10 +46,22 @@
   --aim-light: rgba(255, 255, 255, 0.22);
 }
 
-// Online, the player's turn: an even green shadow around the field to shoot
-// at, a bit darker than the one of the ships in the status
+// The player's turn: an even green shadow around the field to shoot at.
+// Phones: only online, against the computer they have the stopwatch
 .myTurn {
   box-shadow: 0 0 10px 2px rgba(105, 200, 80, 0.7);
+}
+
+// Computer / tablet: in every game. Softer, and it fades in and out slowly:
+// the computer's turn is short, so the shadow must not blink
+@media #{$computer} {
+  .wrapper {
+    transition: box-shadow 0.8s ease;
+  }
+
+  .canShoot {
+    box-shadow: 0 0 12px 2px rgba(105, 200, 80, 0.5);
+  }
 }
 
 .wrapper::before {

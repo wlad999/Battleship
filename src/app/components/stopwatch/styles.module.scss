@@ -47,11 +47,10 @@
   }
 }
 
-// Computer / tablet: half of the enemy field
+// Computer / tablet: no stopwatch, the green shadow of the enemy field shows
+// whose turn it is (.canShoot in fieldView)
 @media #{$computer} {
   .root {
-    width: calc(var(--field) / 2);
-    height: calc(var(--field) / 2);
-    margin: calc(var(--field) / 4);
+    display: none;
   }
 }

@@ -96,7 +96,7 @@ function FieldView({
           [styles.canPlace]: canPlaceShips,
           [styles.placing]: !!drag,
           [styles.canShoot]: canShoot,
-          // online: a green shadow, the turn is easy to miss there
+          // the green shadow on phones, computers have it in every game
           [styles.myTurn]: canShoot && online,
         })}
         {...dragHandlers}
