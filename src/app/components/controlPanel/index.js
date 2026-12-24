@@ -60,7 +60,7 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
   if (panelOpen === 'online' && !showOnline) setPanelOpen(false);
 
   // Phones: a tap anywhere outside the open panel closes it. That tap does
-  // nothing else (no shot, no zoom).
+  // nothing else (no shot, no zoom, no ship is turned).
   useEffect(() => {
     if (!panelOpen) return;
 
@@ -71,6 +71,7 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
 
     const handlePointerDown = (e) => {
       if (!isPhone() || wrapperRef.current?.contains(e.target)) return;
+      e.stopPropagation();
       playSound('menuButton-0');
       setPanelOpen(false);
       document.addEventListener('click', swallowClick, {
@@ -105,6 +106,7 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
   return (
     <div
       ref={wrapperRef}
+      data-panel
       className={cls(styles.wrapper, { [styles.topBarClosed]: !panelOpen })}
     >
       <div className={cls(styles.topBar, { [styles.mb0]: !panelOpen })}>

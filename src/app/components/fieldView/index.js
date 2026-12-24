@@ -2,8 +2,10 @@ import cls from 'classnames';
 
 import { ZOOM_FIELD, ZOOM_STATUS } from '@/constants';
 import { useFieldKeys } from '@/hooks/useFieldKeys';
+import { useShipDrag } from '@/hooks/useShipDrag';
 import { isPhonePortrait, zoomCoversEnemy } from '@/utils';
 
+import DraggedShip from '../draggedShip';
 import FieldCell from '../fieldCell';
 import FieldHeader, { FleetTitle } from '../fieldHeader';
 import HitWaveSVG from '../hitWave';
@@ -23,10 +25,13 @@ function FieldView({
   online,
   zoom,
   setZoom,
+  canPlaceShips,
+  setGameState,
 }) {
   // Phone portrait only:
   // - a tap on the own (small) field enlarges it, pinned to the bottom;
-  //   a tap on it again puts it back;
+  //   a tap on it again puts it back. Before the battle such a tap turns a
+  //   ship, and only a tap outside puts the field back (useCloseZoom);
   // - the statuses can be enlarged the same way (see Status);
   // - if the enlarged field or statuses cover part of the enemy field
   //   (zoom.covers), the enemy field is darkened and blocked: a tap on it
@@ -38,8 +43,20 @@ function FieldView({
 
   const { activeIdx, handleKeyDown, handleFocus } = useFieldKeys();
 
+  const { handlers: dragHandlers, drag } = useShipDrag({
+    enabled: canPlaceShips,
+    shipsStatus,
+    setGameState,
+  });
+  const handleOwnFieldPointerDown = (e) => {
+    // On a phone the field has to be enlarged first
+    if (isPhonePortrait() && !fieldZoomed) return;
+    dragHandlers.onPointerDown(e);
+  };
+
   const handleOwnFieldClick = () => {
     if (!isPhonePortrait()) return;
+    if (fieldZoomed && !started) return;
     if (zoom) {
       setZoom(null);
       return;
@@ -48,7 +65,8 @@ function FieldView({
   };
 
   const handleEnemyFieldClickCapture = (e) => {
-    if (!zoom?.covers) return;
+    // During a battle a field that is not covered takes shots
+    if (!zoom || (started && !zoom.covers)) return;
     setZoom(null);
     // Zoom is only visible in portrait; elsewhere let the shot through
     if (isPhonePortrait()) e.stopPropagation();
@@ -75,10 +93,14 @@ function FieldView({
           [styles.zoomed]: fieldZoomed,
           [styles.dimmed]: isPlayer && statusZoomed,
           [styles.blocked]: enemyBlocked,
+          [styles.canPlace]: canPlaceShips,
+          [styles.placing]: !!drag,
           [styles.canShoot]: canShoot,
           // online: a green shadow, the turn is easy to miss there
           [styles.myTurn]: canShoot && online,
         })}
+        {...dragHandlers}
+        onPointerDown={dragHandlers ? handleOwnFieldPointerDown : undefined}
         onClick={isPlayer ? handleOwnFieldClick : undefined}
         onClickCapture={isPlayer ? undefined : handleEnemyFieldClickCapture}
         onKeyDown={isPlayer ? undefined : handleKeyDown}
@@ -94,8 +116,10 @@ function FieldView({
             ship={item.shipId ? shipsStatus[item.shipId] : undefined}
             showShips={showShips}
             handleClick={handleClick}
+            isLifted={!!drag && item.shipId === drag.shipId}
           />
         ))}
+        {drag && <DraggedShip place={drag.place} target={drag.target} />}
       </div>
     </div>
   );

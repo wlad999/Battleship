@@ -4,8 +4,9 @@ import { useState } from 'react';
 
 import cls from 'classnames';
 
-import { ZOOM_STATUS } from '@/constants';
+import { MODE_CPU, ZOOM_STATUS } from '@/constants';
 import { useAudioUnlock } from '@/hooks/useAudioUnlock';
+import { useCloseZoom } from '@/hooks/useCloseZoom';
 import { useCpuAutoShoot } from '@/hooks/useCpuAutoShoot';
 import { useGameAudio } from '@/hooks/useGameAudio';
 import { useGameOverCheck } from '@/hooks/useGameOverCheck';
@@ -29,19 +30,23 @@ export default function Home() {
   // Phone portrait: { target: ZOOM_FIELD | ZOOM_STATUS, covers } or null.
   // covers = the enlarged panel overlaps the enemy field. See FieldView.
   const [zoom, setZoom] = useState(null);
-  // Nothing stays enlarged after a restart
+  // Nothing stays enlarged after a start or a restart
   const [prevStarted, setPrevStarted] = useState(started);
   if (started !== prevStarted) {
     setPrevStarted(started);
-    if (!started) setZoom(null);
+    setZoom(null);
   }
 
+  useCloseZoom({ zoom, setZoom, started });
   useSavedBattle({ gameState, setGameState });
   const online = useOnlineGame({ gameState, setGameState });
   useGameOverCheck({ gameState, setGameState });
   useCpuAutoShoot({ gameState, setGameState });
   useAudioUnlock();
   const { startHint, showStartHint } = useStartHint(gameState);
+  // Online: until "start a battle", then the fleet is on the server
+  const canPlaceShips =
+    !started && (gameState.mode === MODE_CPU || online.phase === 'placing');
   let waitingTitle = null;
   if (online.phase === 'hosting' && online.linkSent) {
     waitingTitle = 'Waiting for a friend…';
@@ -90,6 +95,7 @@ export default function Home() {
           setGameState={setGameState}
           zoom={zoom}
           setZoom={setZoom}
+          canPlaceShips={canPlaceShips}
           isPlayer
         />
         {zoom?.target === ZOOM_STATUS && (

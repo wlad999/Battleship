@@ -27,6 +27,7 @@ function FieldCell({
   ship,
   showShips,
   handleClick,
+  isLifted = false,
 }) {
   const onClick = useCallback(() => handleClick(idx), [handleClick, idx]);
 
@@ -46,11 +47,18 @@ function FieldCell({
       onClick={onClick}
       className={cls(styles.cell, {
         [styles.enemyField]: !isPlayer,
+        [styles.shipCell]: isPlayer && item.shipId,
         [styles.free]: !isPlayer && !item.targeted,
       })}
     >
       <CellEvents item={item} ship={ship} />
-      <Ship ship={ship} item={item} isPlayer={isPlayer} showShips={showShips} />
+      <Ship
+        ship={ship}
+        item={item}
+        isPlayer={isPlayer}
+        showShips={showShips}
+        isLifted={isLifted}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ function Field({
   setZoom,
   onlineShoot,
   onEarlyShot,
+  canPlaceShips = false,
 }) {
   const logicResult = useFieldLogic({
     isPlayer,
@@ -19,7 +20,15 @@ function Field({
     onEarlyShot,
   });
 
-  return <FieldView {...logicResult} zoom={zoom} setZoom={setZoom} />;
+  return (
+    <FieldView
+      {...logicResult}
+      zoom={zoom}
+      setZoom={setZoom}
+      canPlaceShips={canPlaceShips}
+      setGameState={setGameState}
+    />
+  );
 }
 
 export default Field;

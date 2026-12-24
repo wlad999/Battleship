@@ -42,11 +42,11 @@
     /* enemy field: full width; own field: whatever height is left */
     --fe: min(450px, 100vw - 16px);
     --fp: max(0px, min(100svh - 114px - var(--fe), 100vw - 112px));
-    /* enlarged own field / status panel: 88% of the enemy field. Its top is
+    /* enlarged own field / status panel: 96% of the enemy field. Its top is
        level with the own field; if it does not fit below, it is lifted to
        the screen bottom (and may cover the enemy field). --zb is its bottom
        margin inside the last grid row (whose height is the --fp formula). */
-    --sp: calc(var(--fe) * 0.88);
+    --sp: calc(var(--fe) * 0.957);
     --zb: max(0px, 100svh - 114px - var(--fe) - var(--sp));
     display: grid;
     grid-template-columns: var(--fp) 1fr 1fr;

@@ -8,6 +8,7 @@ import {
   createPlayerBoard,
   createRandomBoard,
   getFleetToSend,
+  keepShipsLook,
 } from '@/online/onlineBoard';
 import { deadlineIn, initialOnline } from '@/online/onlineState';
 
@@ -87,7 +88,9 @@ export function useShipPlacement({
         ...prev,
         started: true,
         isPlayerTurn: msg.yourTurn,
-        [PLAYER]: createPlayerBoard(msg.yourShips),
+        [PLAYER]: createPlayerBoard(
+          keepShipsLook(msg.yourShips, prev[PLAYER].shipsStatus),
+        ),
       }));
       updateOnline({ phase: 'playing', placingDeadline: null });
     },

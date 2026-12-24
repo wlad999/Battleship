@@ -11,6 +11,11 @@
   z-index: 2;
 }
 
+// The ship is being moved from here
+.lifted {
+  opacity: 0.3;
+}
+
 .img {
   position: relative;
   height: 100%;

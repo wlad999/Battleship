@@ -32,17 +32,30 @@ export function createHiddenEnemy() {
   return { battleField: generateEmptyArray(), shipsStatus, lastHitId: null };
 }
 
-// Own board built from the ships the server plays with
+// Own board built from a list of ships: the ones the server plays with, or
+// the ones moved by hand (isVertical: see isShipVertical)
 export function createPlayerBoard(ships) {
   const battleField = generateEmptyArray();
   const shipsStatus = {};
-  ships.forEach(({ id, cells }) => {
+  ships.forEach(({ id, cells, isVertical }) => {
     cells.forEach((idx) => {
       battleField[idx] = { ...battleField[idx], shipId: id };
     });
-    shipsStatus[id] = { id, cells, isDestroyed: false };
+    shipsStatus[id] = { id, cells, isVertical, isDestroyed: false };
   });
   return { battleField, shipsStatus, lastHitId: null };
+}
+
+// One-cell ships look the same after the battle starts as they did when
+// they were placed: the server does not know which way they are drawn
+export function keepShipsLook(ships, shipsStatus) {
+  const before = Object.values(shipsStatus);
+  return ships.map((ship) => ({
+    ...ship,
+    isVertical: before.find(
+      ({ cells }) => cells.length === 1 && cells[0] === ship.cells[0],
+    )?.isVertical,
+  }));
 }
 
 // Own fleet in the form the server expects: array of cell arrays

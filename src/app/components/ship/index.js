@@ -2,32 +2,27 @@ import Image from 'next/image';
 
 import cls from 'classnames';
 
+import { isShipVertical } from '@/gameLogic';
+
 import styles from './styles.module.scss';
 
-function Ship({ ship, item, isPlayer, showShips }) {
+function Ship({ ship, item, isPlayer, showShips, isLifted }) {
   if (!item.shipId || !ship) return null;
 
   const { isDestroyed, cells } = ship;
   if (!isDestroyed && !isPlayer && !showShips) return null;
 
   const size = cells.length;
-  let isHorizontal = false;
-  if (size > 1) {
-    isHorizontal = cells[1] === cells[0] + 1;
-  } else {
-    isHorizontal = cells[0] % 2 === 0;
-  }
-
   const shipIdx = cells.indexOf(item.idx);
   if (shipIdx < 0) return null;
 
   return (
-    <div className={styles.ship}>
+    <div className={cls(styles.ship, { [styles.lifted]: isLifted })}>
       <Image
         src={`/assets/ship-${`${size}-${shipIdx}`}.webp`}
         alt={`Ship part`}
         className={cls(styles.img, {
-          [styles.vertical]: !isHorizontal,
+          [styles.vertical]: isShipVertical(ship),
           [styles.targeted]:
             (item.targeted && isPlayer) || (isDestroyed && !isPlayer),
         })}

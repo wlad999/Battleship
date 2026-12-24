@@ -6,8 +6,13 @@
   justify-content: center;
   height: 100%;
   width: 100%;
-  cursor: none;
+  cursor: var(--place-cursor, none);
   color: #fff;
+}
+
+// Own ships while they can be moved (.canPlace in fieldView)
+.shipCell {
+  cursor: var(--ship-cursor, none);
 }
 
 .enemyField {
