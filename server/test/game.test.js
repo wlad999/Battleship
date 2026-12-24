@@ -411,3 +411,27 @@ test('a rematch request is still there after a reconnect', async () => {
   back.close();
   winner.close();
 });
+
+test('surrender: the other player wins, both can play again', async () => {
+  const { first: winner, second: loser } = await startGame();
+  // not the loser's turn: giving up is possible anyway
+  loser.send({ type: 'surrender' });
+  const lost = await loser.next('gameOver');
+  assert.deepStrictEqual([lost.youWon, lost.reason], [false, 'surrendered']);
+  assert.strictEqual(lost.opponentShips.length, 10);
+  const won = await winner.next('gameOver');
+  assert.deepStrictEqual([won.youWon, won.reason], [true, 'surrendered']);
+  assert.deepStrictEqual(won.score, { you: 1, opponent: 0 });
+
+  // the battle is over: nothing more to give up
+  loser.send({ type: 'surrender' });
+  assert.strictEqual((await loser.next('error')).code, 'notPlaying');
+
+  winner.send({ type: 'rematch' });
+  await loser.next('rematchRequested');
+  loser.send({ type: 'rematch' });
+  await winner.next('rematchStart');
+  await loser.next('rematchStart');
+  winner.close();
+  loser.close();
+});

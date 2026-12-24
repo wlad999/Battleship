@@ -332,6 +332,15 @@ describe('the end', () => {
     expect(game.current.gameState.winner).toBe(null);
   });
 
+  it('surrenders: the usual defeat, a rematch is possible', () => {
+    const game = startBattle();
+    act(() => game.current.online.surrender());
+    expect(sent('surrender')).toHaveLength(1);
+    receive({ type: 'gameOver', youWon: false, reason: 'surrendered' });
+    expect(game.current.gameState.winner).toBe(ENEMY);
+    expect(game.current.online.opponentGone).toBe(false);
+  });
+
   it('goes back to the computer when the opponent leaves the placement', () => {
     const game = startGame();
     receive({

@@ -84,6 +84,7 @@ All messages are JSON objects with a `type`. Cells are indexes 0–99 (`row * 10
 | `leave` | | Leave the queue or the room |
 | `ready` | `ships`: array of cell arrays | Server checks the fleet |
 | `shoot` | `idx` | |
+| `surrender` | | Give up the battle, in anyone's turn; the room stays open for a rematch |
 | `chat` | `text` | Same checks as nicknames, plus punctuation and emoji; up to `CHAT_MAX_LENGTH`; answers `chatRejected` when it does not pass |
 | `rematch` | | "Play again" in the same room |
 
@@ -106,13 +107,13 @@ All messages are JSON objects with a `type`. Cells are indexes 0–99 (`row * 10
 | `gameStart` | `yourTurn`, `yourShips` (the fleet the server plays with) |
 | `turnTimer` | `kind` ('turn' / 'lastChance'), `remainingMs`, `yourTurn` — sent at every turn start and when the last chance begins |
 | `shotResult` | `by` ('you' / 'opponent'), `idx`, `result` ('miss' / 'hit' / 'sunk'), `shipId` and `shipCells` (only when sunk), `yourTurn` |
-| `gameOver` | `youWon`, `reason` ('allSunk' / 'fled': the loser ran out of time, left or did not come back), `score` ({ you, opponent }: wins in this room, kept across rematches), `opponentShips` (loser only) |
+| `gameOver` | `youWon`, `reason` ('allSunk' / 'fled': the loser ran out of time, left or did not come back / 'surrendered'), `score` ({ you, opponent }: wins in this room, kept across rematches), `opponentShips` (loser only) |
 | `opponentDisconnected` | `timeoutMs` |
 | `opponentReconnected`, `opponentLeft` | |
 | `rematchRequested` | |
 | `rematchStart` | `opponentConnected`, `placingTimeoutMs` |
 | `chat` | `from` ('you' / 'opponent'), `nick`, `text`, `at` |
-| `roomState` | full room picture after a reconnect, including `timer`, `score` and who asked for a rematch |
+| `roomState` | full room picture after a reconnect, including `timer`, `score`, `endReason` and who asked for a rematch |
 | `error` | `code`: `badMessage`, `helloFirst`, `badPlayerId`, `unknownType`, `alreadyInGame`, `roomNotFound`, `roomFull`, `notPlacing`, `invalidFleet`, `notPlaying`, `notYourTurn`, `badTarget`, `chatTooFast`, `serverError` |
 
 Close code `1012` means the server is restarting.

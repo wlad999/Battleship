@@ -23,6 +23,7 @@ function sessionSummary(title) {
     `games: ${s.gamesPlayed}`,
     `finished: ${s.gamesFinished}`,
     `fled: ${s.gamesFled}`,
+    `surrendered: ${s.gamesSurrendered}`,
     `left: ${s.gamesLeft}`,
     `avg game: ${s.avgGameSec}s`,
     `from queue: ${s.queueMatches}`,

@@ -168,6 +168,7 @@ export function useOnlineGame({ gameState, setGameState }) {
     declineMatch: queue.declineMatch,
     ready: placement.ready,
     shoot: battle.shoot,
+    surrender: battle.surrender,
     rematch: battle.rematch,
     leave: battle.leave,
     cancelInvite: invite.cancelInvite,

@@ -6,14 +6,14 @@ import { cpuShoot, isGameOver } from '@/gameLogic';
 import { useLatest } from './useLatest';
 
 export function useCpuAutoShoot({ gameState, setGameState }) {
-  const { isPlayerTurn, nextCpuShoot, mode } = gameState;
+  const { isPlayerTurn, nextCpuShoot, mode, winner } = gameState;
   const stateRef = useLatest(gameState);
 
   // Runs once per CPU shot: when its turn comes, after each of its hits
-  // (nextCpuShoot), and when the mode changes (an online match cancels the
-  // shot the CPU was about to make)
+  // (nextCpuShoot), and when the mode or the winner changes (an online match
+  // or a surrender cancels the shot the CPU was about to make)
   useEffect(() => {
-    const { winner, shootDelay } = stateRef.current;
+    const { shootDelay } = stateRef.current;
     const { shipsStatus } = stateRef.current[PLAYER];
     const hasGameEnded = isGameOver(shipsStatus);
     //return from function if game is over to avoid extra shot
@@ -35,5 +35,5 @@ export function useCpuAutoShoot({ gameState, setGameState }) {
     }, shootDelay);
 
     return () => clearTimeout(timer);
-  }, [isPlayerTurn, nextCpuShoot, mode, setGameState, stateRef]);
+  }, [isPlayerTurn, nextCpuShoot, mode, winner, setGameState, stateRef]);
 }

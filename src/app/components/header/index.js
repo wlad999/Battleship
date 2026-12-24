@@ -5,6 +5,8 @@ import { ENEMY, MODE_ONLINE, PLAYER } from '@/constants';
 import { useCountdown } from '@/hooks/useCountdown';
 import { initialGameState } from '@/state';
 
+import SurrenderButton from '../surrenderButton';
+
 import styles from './styles.module.scss';
 
 function Header({ gameState, setGameState, online }) {
@@ -44,11 +46,16 @@ function Header({ gameState, setGameState, online }) {
     setGameState(initialGameState);
   };
 
-  let turnTitle = isPlayerTurn ? `${PLAYER} turn` : `${ENEMY} turn`;
-  if (isOnline) {
-    turnTitle = isPlayerTurn ? 'Your turn' : `${opponentNick} turn`;
-    if (turnSeconds !== null) turnTitle += ` · ${turnSeconds}`;
-  }
+  // Online the server ends the battle (gameOver)
+  const handleSurrender = () => {
+    if (isOnline) online.surrender();
+    else setGameState((prev) => ({ ...prev, winner: ENEMY }));
+  };
+
+  let shooter = isPlayerTurn ? PLAYER : ENEMY;
+  if (isOnline) shooter = isPlayerTurn ? 'Your' : opponentNick;
+  let turnText = ' turn';
+  if (isOnline && turnSeconds !== null) turnText += ` · ${turnSeconds}`;
 
   let resultText =
     winner === ENEMY
@@ -60,11 +67,25 @@ function Header({ gameState, setGameState, online }) {
         ? 'Shameful defeat! You fled the battlefield.'
         : `${opponentNick} fled the battlefield. Victory is yours!`;
   }
+  if (isOnline && endReason === 'surrendered' && winner === PLAYER) {
+    resultText = `${opponentNick} surrendered. Victory is yours!`;
+  }
 
   return (
     <>
       {!winner && started && (
-        <h2 className={cls(styles.title, styles.turn)}>{turnTitle}</h2>
+        <div className={styles.battleRow}>
+          <h2 className={cls(styles.title, styles.turn)}>
+            <span className={styles.shooter}>{shooter}</span>
+            {turnText}
+          </h2>
+          <div className={cls(styles.toBattleWrapper, styles.surrender)}>
+            <SurrenderButton
+              className={cls(styles.button, styles.surrenderButton)}
+              onSurrender={handleSurrender}
+            />
+          </div>
+        </div>
       )}
       {!started && (
         <div className={styles.startButtonContainer}>

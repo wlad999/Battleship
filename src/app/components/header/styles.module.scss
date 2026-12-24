@@ -69,6 +69,12 @@
   margin-bottom: 10px;
 }
 
+// The start button's red, much paler: a real button, but not one that calls
+// for a click
+.surrenderButton {
+  background-color: #5b4643;
+}
+
 // Phone layouts: turn title, start buttons and end buttons share one
 // fixed-height top row, so the page never jumps between game stages.
 // The result text sits over the enemy field.
@@ -128,6 +134,54 @@
   }
 }
 
+// Phones: the button stands right of the turn title. A long nick is cut, so
+// the timer and the button always fit (70px: the sound and menu buttons)
+@media #{$phone} {
+  .battleRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .turn {
+    display: flex;
+    min-width: 0;
+    white-space: pre;
+  }
+
+  .shooter {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .surrenderButton {
+    height: 24px;
+    padding: 0 9px;
+    font-size: 12px;
+    line-height: 22px;
+  }
+}
+
+@media #{$phone-portrait} {
+  .battleRow {
+    grid-area: top;
+    justify-self: start;
+    max-width: calc(100% - 70px);
+  }
+}
+
+// Between the "Enemy fleet" and "Player fleet" labels
+@media #{$phone-landscape} {
+  .battleRow {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0 250px 0 100px;
+    max-width: calc(100% - 350px);
+  }
+}
+
 @media #{$phone-landscape} {
   .turn,
   .startButtonContainer,
@@ -145,6 +199,29 @@
 .score {
   display: block;
   margin-top: 6px;
+}
+
+// Phone landscape: the title and the button are placed by .battleRow
+@media #{$phone-landscape} {
+  .battleRow > * {
+    margin-right: 0;
+  }
+}
+
+// Tall window: room enough for buttons of the usual size
+@media #{$tall} {
+  .battleRow {
+    gap: 14px;
+    max-width: calc(100% - 2 * var(--row) - 20px);
+  }
+}
+
+// Desktop: the title stands in the top row, the button where "To battle!"
+// comes after the battle
+@media #{$desktop} {
+  .battleRow {
+    display: contents;
+  }
 }
 
 // Desktop: room enough, the top-row buttons and title stay centered

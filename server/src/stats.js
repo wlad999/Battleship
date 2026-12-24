@@ -10,6 +10,7 @@ const counters = {
   gamesPlayed: 0, // games that reached an end through finishGame
   gamesFinished: 0, // ended because all ships were sunk
   gamesFled: 0, // ended because a player ran out of turn time
+  gamesSurrendered: 0, // ended because a player gave up
   gamesLeft: 0, // ended because a player left mid-battle
   peakConcurrentGames: 0,
   totalGameMs: 0, // summed length of games that started a battle
@@ -30,6 +31,7 @@ function getStats() {
     gamesPlayed: counters.gamesPlayed,
     gamesFinished: counters.gamesFinished,
     gamesFled: counters.gamesFled,
+    gamesSurrendered: counters.gamesSurrendered,
     gamesLeft: counters.gamesLeft,
     peakConcurrentGames: counters.peakConcurrentGames,
     avgGameSec: counters.gamesTimed

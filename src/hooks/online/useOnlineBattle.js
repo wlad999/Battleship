@@ -52,6 +52,9 @@ export function useOnlineBattle({
     [send, stateRef],
   );
 
+  // The server answers with gameOver, like after any lost battle
+  const surrender = useCallback(() => send({ type: 'surrender' }), [send]);
+
   const rematch = useCallback(() => {
     playSound('button');
     send({ type: 'rematch' });
@@ -180,6 +183,7 @@ export function useOnlineBattle({
 
   return {
     shoot,
+    surrender,
     rematch,
     leave,
     resetBattle,

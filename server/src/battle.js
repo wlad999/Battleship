@@ -144,6 +144,18 @@ function fire(player, { idx }) {
   } else startTurnTimer(room);
 }
 
+// The player gives up, in anyone's turn. Unlike fleeing, the room stays open:
+// both can play again.
+function surrender(player) {
+  const room = roomOf(player);
+  if (!room || room.status !== 'playing') {
+    sendTo(player, { type: 'error', code: 'notPlaying' });
+    return;
+  }
+  counters.gamesSurrendered += 1;
+  finishGame(room, opponentOf(room, player.id).id, 'surrendered');
+}
+
 // The player whose turn it is never shot: they lose and leave the room.
 function fleeBattle(room) {
   const deserter = players.get(room.turn);
@@ -160,6 +172,7 @@ function finishGame(room, winnerId, reason) {
   clearRoomTimer(room);
   room.status = 'over';
   room.winner = winnerId;
+  room.endReason = reason;
   room.turn = null;
   room.score[winnerId] = (room.score[winnerId] || 0) + 1;
   counters.gamesPlayed += 1;
@@ -213,6 +226,7 @@ function rematch(player) {
     boards: {},
     turn: null,
     winner: null,
+    endReason: null,
     shots: [],
     rematch: new Set(),
   });
@@ -231,6 +245,7 @@ module.exports = {
   announceMatch,
   ready,
   fire,
+  surrender,
   finishGame,
   rematch,
 };

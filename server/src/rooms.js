@@ -21,6 +21,8 @@ function createRoom(playerIds, status, origin) {
     boards: {},
     turn: null,
     winner: null,
+    // why the last game ended, see finishGame
+    endReason: null,
     shots: [],
     rematch: new Set(),
     timer: null,
@@ -103,6 +105,7 @@ function roomStateFor(room, player) {
     yourTurn: room.turn === player.id,
     shots: room.shots.map((shot) => shotForPlayer(shot, player.id)),
     youWon: room.status === 'over' ? room.winner === player.id : null,
+    endReason: room.endReason,
     timer: timerFor(room, player.id),
     score: scoreFor(room, player.id),
     // who has already asked for a rematch

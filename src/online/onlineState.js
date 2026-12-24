@@ -29,7 +29,7 @@ export const initialOnline = {
   placingDeadline: null,
   turnDeadline: null,
   lastChance: false,
-  // why the last game ended: 'allSunk' | 'fled'
+  // why the last game ended: 'allSunk' | 'fled' | 'surrendered'
   endReason: null,
   // opponent found while a battle vs CPU is running: { opponentNick,
   // deadline } until the player switches or stays (the server decides)
@@ -100,5 +100,6 @@ export function onlineFromRoomState(msg) {
       timer && timer.kind !== 'placing' ? deadlineIn(timer.remainingMs) : null,
     lastChance: timer?.kind === 'lastChance',
     score: msg.score || null,
+    endReason: msg.endReason || null,
   };
 }

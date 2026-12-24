@@ -6,7 +6,7 @@ const { autoNick, checkNick, checkNickLocal } = require('./nick');
 const { players, sendTo, sendError, roomOf, opponentOf } = require('./state');
 const { queue, queueStatusFor, broadcastQueueStatus, removeFromQueue } = require('./queue');
 const { roomStateFor } = require('./rooms');
-const { ready, fire, rematch } = require('./battle');
+const { ready, fire, surrender, rematch } = require('./battle');
 const {
   joinQueue,
   leaveQueue,
@@ -125,6 +125,7 @@ const handlers = {
   leave,
   ready,
   shoot: fire,
+  surrender,
   chat,
   rematch,
 };
