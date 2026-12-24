@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { playSound } from '@/audio/soundManager';
 import { ENEMY, MODE_ONLINE } from '@/constants';
@@ -20,6 +20,8 @@ export function useQueue({
   signalMatch,
 }) {
   const [queue, setQueue] = useState(initialQueue);
+  // Searching when the connection was lost: search again after it is back
+  const searchAgainRef = useRef(false);
 
   // Sounds of these two buttons are played by the online menu
   const joinQueue = useCallback(() => {
@@ -53,12 +55,22 @@ export function useQueue({
   }, [busy, connected, send]);
 
   // Connection lost: the server forgets the queue too
-  const resetQueue = useCallback(() => setQueue(initialQueue), []);
+  const resetQueue = useCallback(
+    ({ openedElsewhere }) => {
+      searchAgainRef.current =
+        !openedElsewhere && (searchAgainRef.current || queue.inQueue);
+      setQueue(initialQueue);
+    },
+    [queue.inQueue],
+  );
 
   const handlers = {
     // No room: an offer from before a reconnect is over
     welcome(msg) {
-      if (!msg.roomId) updateOnline({ matchOffer: null, waitingFor: null });
+      if (msg.roomId) searchAgainRef.current = false;
+      else updateOnline({ matchOffer: null, waitingFor: null });
+      if (searchAgainRef.current) joinQueue();
+      searchAgainRef.current = false;
     },
     queueStatus(msg) {
       setQueue({ waitingNick: msg.waitingNick, inQueue: msg.inQueue });

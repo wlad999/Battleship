@@ -118,6 +118,18 @@
   }
 }
 
+// Desktop: the page can be higher than the field, keep the end screen box at
+// the bottom of the field
+@media #{$desktop} {
+  .endScreen {
+    align-self: start;
+    align-items: flex-end;
+    height: var(--f);
+    margin: 0;
+    padding-bottom: 10px;
+  }
+}
+
 // Desktop, during a battle: every message stands above the enemy field,
 // right of its label, so all cells stay free for shots
 @media #{$desktop} {

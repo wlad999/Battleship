@@ -9,6 +9,7 @@ const { roomStateFor } = require('./rooms');
 const { ready, fire, rematch } = require('./battle');
 const {
   joinQueue,
+  leaveQueue,
   sendConfirmState,
   acceptMatch,
   declineMatch,
@@ -115,7 +116,7 @@ const handlers = {
   ping,
   setNick,
   joinQueue,
-  leaveQueue: removeFromQueue,
+  leaveQueue,
   setBusy,
   acceptMatch,
   declineMatch,

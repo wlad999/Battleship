@@ -134,6 +134,8 @@ export function useOnlineBattle({
       }));
       updateOnline({
         phase: 'over',
+        opponentAway: false,
+        notice: null,
         endReason: msg.reason,
         score: msg.score || null,
         turnDeadline: null,

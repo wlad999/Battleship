@@ -166,6 +166,15 @@ describe('messages at the wrong moment', () => {
     expect(game.current.online.phase).toBe('off');
   });
 
+  it('ignores a friend who came just when we stopped waiting', () => {
+    const game = startGame();
+    receive({ type: 'roomCreated', roomId: 'room1' });
+    act(() => game.current.online.cancelInvite());
+    receive(matchFound);
+    expect(game.current.online.phase).toBe('off');
+    expect(game.current.gameState.mode).toBe(MODE_CPU);
+  });
+
   it('forgets a dead invite link before the next match', () => {
     window.history.replaceState(null, '', '/?room=dead1');
     const game = startGame();
@@ -251,6 +260,55 @@ describe('shots', () => {
 
     act(() => game.current.online.shoot(5));
     expect(sent('shoot')).toEqual([{ type: 'shoot', idx: 5 }]);
+  });
+});
+
+describe('messages that go away', () => {
+  it('stops waiting for the opponent when the game is over', () => {
+    const game = startBattle();
+    receive({ type: 'opponentDisconnected', timeoutMs: 60_000 });
+    expect(game.current.online.notice).toMatch(/^Bob lost connection/);
+    receive({ type: 'gameOver', youWon: true, reason: 'fled' });
+    receive({ type: 'opponentLeft', reason: 'timeout' });
+    expect(game.current.online.notice).toBe(null);
+  });
+
+  it('knows after a reload who is away and who wants a rematch', () => {
+    const game = startGame();
+    const room = {
+      type: 'roomState',
+      roomId: 'room1',
+      opponentNick: 'Bob',
+      shots: [],
+      youWon: null,
+    };
+    receive({ ...room, status: 'playing', opponentConnected: false });
+    expect(game.current.online.notice).toMatch(/^Bob lost connection/);
+    receive({ ...room, status: 'over', youWon: true, rematchOffered: true });
+    expect(game.current.online.notice).toBe(null);
+    expect(game.current.online.rematchOffered).toBe(true);
+  });
+
+  it('forgets the other tab when this one plays again', () => {
+    const game = startGame();
+    act(() => socket.onclose({ code: 4000 }));
+    expect(game.current.online.notice).toMatch(/another tab/);
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    act(() => socket.open());
+    receive({ type: 'welcome', nick: '', autoNick: 'Sailor 10', roomId: null });
+    expect(game.current.online.notice).toBe(null);
+  });
+});
+
+describe('random opponent', () => {
+  it('searches again after the connection is back', () => {
+    startGame();
+    receive({ type: 'queueStatus', waitingNick: null, inQueue: true });
+    act(() => socket.drop());
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => socket.open());
+    receive({ type: 'welcome', nick: '', autoNick: 'Sailor 10', roomId: null });
+    expect(sent('joinQueue')).toHaveLength(1);
   });
 });
 

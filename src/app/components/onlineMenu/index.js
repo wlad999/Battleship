@@ -148,7 +148,8 @@ function OnlineMenu({ online }) {
       Play random
     </button>
   );
-  if (inQueue) {
+  // Also while the player we found decides
+  if (inQueue || online.waitingFor) {
     queueButton = (
       <button className={styles.button} onClick={withSound(online.leaveQueue)}>
         Searching… ✖

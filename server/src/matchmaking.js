@@ -21,8 +21,16 @@ const ROOM_ID_PATTERN = /^[\w-]{4,32}$/;
 
 // ---------- random opponent ----------
 
+// Came to a busy player and waits for their answer
+function isWaitingForAnswer(player) {
+  const room = roomOf(player);
+  return room?.status === 'confirming' && room.playerIds[1] === player.id;
+}
+
 function joinQueue(player) {
-  if (queue.includes(player.id) || !prepareForNewGame(player)) return;
+  // Asking again must not restart the busy player's time to answer
+  if (queue.includes(player.id) || isWaitingForAnswer(player)) return;
+  if (!prepareForNewGame(player)) return;
 
   const opponentId = queue.find((id) => players.get(id)?.ws);
   if (opponentId) {
@@ -37,6 +45,15 @@ function joinQueue(player) {
 
   queue.push(player.id);
   broadcastQueueStatus();
+}
+
+// Stop searching, also while the other player decides
+function leaveQueue(player) {
+  if (isWaitingForAnswer(player)) {
+    leaveRoom(player, 'left');
+    sendTo(player, { type: 'matchCancelled' });
+  }
+  removeFromQueue(player);
 }
 
 // The waiting player is busy with the CPU: they get some seconds to accept,
@@ -187,6 +204,7 @@ function waitForReturn(player, room) {
 
 module.exports = {
   joinQueue,
+  leaveQueue,
   sendConfirmState,
   acceptMatch,
   declineMatch,

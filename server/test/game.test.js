@@ -82,6 +82,7 @@ async function connect(nick, playerId = `test-player-${process.pid}-${nextId++}`
         setTimeout(() => reject(new Error(`no "${type}" for ${nick}`)), 2000).unref();
       });
     },
+    count: (type) => inbox.filter((m) => m.type === type).length,
     close: () => ws.close(),
   };
   client.send({ type: 'hello', playerId, nick });
@@ -322,21 +323,6 @@ test('one connection cannot act as two players', async () => {
   a.close();
 });
 
-test('busy player is asked again when the other one searches again', async () => {
-  const a = await connect('Busy3');
-  a.send({ type: 'setBusy', busy: true });
-  a.send({ type: 'joinQueue' });
-  await a.next('queueStatus');
-  const b = await connect('Comer3');
-  b.send({ type: 'joinQueue' });
-  await a.next('matchOffer');
-  b.send({ type: 'joinQueue' });
-  await a.next('matchCancelled');
-  await a.next('matchOffer');
-  a.close();
-  b.close();
-});
-
 test('match offer comes again after a reconnect', async () => {
   const a = await connect('Busy4');
   a.send({ type: 'setBusy', busy: true });
@@ -382,4 +368,46 @@ test('broken messages are refused, not counted as server errors', async () => {
   a.send({ type: 'setNick', nick: { toString: 1 } });
   assert.strictEqual((await a.next('welcome')).nick, '');
   a.close();
+});
+
+test('the one who came to a busy player: asking again changes nothing, stopping works', async () => {
+  const busy = await connect('Busy5');
+  busy.send({ type: 'setBusy', busy: true });
+  busy.send({ type: 'joinQueue' });
+  const joiner = await connect('Comer5');
+  joiner.send({ type: 'joinQueue' });
+  await busy.next('matchOffer');
+  await joiner.next('waitingForConfirm');
+
+  joiner.send({ type: 'joinQueue' });
+  joiner.send({ type: 'ping' });
+  await joiner.next('pong');
+  joiner.send({ type: 'leaveQueue' });
+  await joiner.next('matchCancelled');
+  // one offer, and it is over
+  await busy.next('matchCancelled');
+  busy.send({ type: 'acceptMatch' });
+  busy.send({ type: 'ping' });
+  await busy.next('pong');
+  assert.strictEqual(busy.count('matchOffer'), 0);
+  busy.close();
+  joiner.close();
+});
+
+test('a rematch request is still there after a reconnect', async () => {
+  const { first: winner, second: loser } = await startGame();
+  for (const idx of FLEET.flat()) {
+    winner.send({ type: 'shoot', idx });
+    await winner.next('shotResult');
+  }
+  await winner.next('gameOver');
+  loser.close();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  winner.send({ type: 'rematch' });
+  const back = await connect('Loser', loser.playerId);
+  const state = await back.next('roomState');
+  assert.strictEqual(state.rematchOffered, true);
+  assert.strictEqual(state.rematchAsked, false);
+  back.close();
+  winner.close();
 });

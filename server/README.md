@@ -101,7 +101,7 @@ All messages are JSON objects with a `type`. Cells are indexes 0–99 (`row * 10
 | `matchCancelled` | the offered match is off (declined, or the other player left) |
 | `chatRejected` | `reason`: 'empty' / 'tooLong' / 'badChars' / 'offensive' |
 | `pong` | |
-| `matchFound` | `roomId`, `opponentNick`, `placingTimeoutMs` |
+| `matchFound` | `roomId`, `opponentNick`, `opponentConnected`, `placingTimeoutMs` |
 | `readyAccepted`, `opponentReady` | |
 | `gameStart` | `yourTurn`, `yourShips` (the fleet the server plays with) |
 | `turnTimer` | `kind` ('turn' / 'lastChance'), `remainingMs`, `yourTurn` — sent at every turn start and when the last chance begins |
@@ -110,9 +110,9 @@ All messages are JSON objects with a `type`. Cells are indexes 0–99 (`row * 10
 | `opponentDisconnected` | `timeoutMs` |
 | `opponentReconnected`, `opponentLeft` | |
 | `rematchRequested` | |
-| `rematchStart` | `placingTimeoutMs` |
+| `rematchStart` | `opponentConnected`, `placingTimeoutMs` |
 | `chat` | `from` ('you' / 'opponent'), `nick`, `text`, `at` |
-| `roomState` | full room picture after a reconnect, including `timer` and `score` |
+| `roomState` | full room picture after a reconnect, including `timer`, `score` and who asked for a rematch |
 | `error` | `code`: `badMessage`, `helloFirst`, `badPlayerId`, `unknownType`, `alreadyInGame`, `roomNotFound`, `roomFull`, `notPlacing`, `invalidFleet`, `notPlaying`, `notYourTurn`, `badTarget`, `chatTooFast`, `serverError` |
 
 Close code `1012` means the server is restarting.

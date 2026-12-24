@@ -30,6 +30,7 @@ function announceMatch(room) {
       type: 'matchFound',
       roomId: room.id,
       opponentNick: displayName(opponent),
+      opponentConnected: Boolean(opponent.ws),
       placingTimeoutMs: config.PLACEMENT_TIMEOUT_MS,
     });
   }
@@ -219,6 +220,7 @@ function rematch(player) {
   for (const pid of room.playerIds) {
     sendTo(players.get(pid), {
       type: 'rematchStart',
+      opponentConnected: Boolean(opponentOf(room, pid).ws),
       placingTimeoutMs: config.PLACEMENT_TIMEOUT_MS,
     });
   }

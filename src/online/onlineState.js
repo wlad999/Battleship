@@ -14,6 +14,10 @@ export const initialOnline = {
   opponentNick: null,
   opponentReady: false,
   opponentGone: false,
+  // the opponent lost the connection and may come back
+  opponentAway: false,
+  // the same player opened the game in another tab, that tab plays now
+  otherTab: false,
   // wins in this room { you, opponent }, shown on the end screen
   score: null,
   rematchAsked: false,
@@ -55,6 +59,16 @@ export const transientNotice = (text) => ({
   noticeTransient: true,
 });
 
+// The message to show. What is going on now comes first and goes away by
+// itself when it is over; then the last notice.
+export function noticeToShow({ otherTab, opponentAway, opponentNick, notice }) {
+  if (otherTab) return 'The game is open in another tab.';
+  if (opponentAway) {
+    return `${opponentNick} lost connection. Waiting for them to come back…`;
+  }
+  return notice;
+}
+
 export const deadlineIn = (ms) => Date.now() + ms;
 
 export function getInviteLink(roomId) {
@@ -75,6 +89,11 @@ export function onlineFromRoomState(msg) {
     inviteLink: getInviteLink(msg.roomId),
     opponentNick: msg.opponentNick || ENEMY,
     opponentReady: msg.opponentReady,
+    opponentAway:
+      !msg.opponentConnected &&
+      (msg.status === 'placing' || msg.status === 'playing'),
+    rematchAsked: msg.rematchAsked,
+    rematchOffered: msg.rematchOffered,
     placingDeadline:
       timer?.kind === 'placing' ? deadlineIn(timer.remainingMs) : null,
     turnDeadline:

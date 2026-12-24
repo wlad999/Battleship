@@ -23,6 +23,7 @@ export function useShipPlacement({
   signalMatch,
   takeInvited,
   resetBattle,
+  leftRoomRef,
 }) {
   const stateRef = useLatest(gameState);
 
@@ -53,6 +54,8 @@ export function useShipPlacement({
 
   const handlers = {
     matchFound(msg, current) {
+      // The friend came just when we stopped waiting
+      if (msg.roomId === leftRoomRef.current) return;
       const opponentNick = msg.opponentNick || ENEMY;
       const invited = takeInvited();
       startOnlineSetup();
@@ -68,6 +71,7 @@ export function useShipPlacement({
         roomId: msg.roomId,
         opponentNick,
         invitedBy: invited ? opponentNick : null,
+        opponentAway: msg.opponentConnected === false,
         placingDeadline: deadlineIn(msg.placingTimeoutMs),
       });
     },
@@ -94,6 +98,7 @@ export function useShipPlacement({
         phase: 'placing',
         invitedBy: null,
         opponentReady: false,
+        opponentAway: msg.opponentConnected === false,
         rematchAsked: false,
         rematchOffered: false,
         notice: null,

@@ -44,7 +44,11 @@ function ControlPanel({ onSetGameState, shootDelay, started, online }) {
     (phase === 'over' && online.opponentGone);
   const { waitingNick, inQueue } = online.queue;
   let dot = styles.dotGray;
-  if (inQueue || (phase === 'hosting' && online.linkSent)) {
+  if (
+    inQueue ||
+    online.waitingFor ||
+    (phase === 'hosting' && online.linkSent)
+  ) {
     dot = styles.dotYellow;
   } else if (waitingNick !== null) dot = styles.dotGreen;
   // No connection for sure: red "offline" instead of "online"

@@ -15,8 +15,15 @@ export function useNotice({ online, updateOnline }) {
   }, [online.notice, online.noticeTransient, updateOnline]);
 
   const closeNotice = useCallback(() => {
-    updateOnline({ notice: null });
+    updateOnline({ notice: null, opponentAway: false, otherTab: false });
   }, [updateOnline]);
 
-  return { closeNotice };
+  const handlers = {
+    // Connected again: this tab is the one that plays
+    welcome() {
+      updateOnline({ otherTab: false });
+    },
+  };
+
+  return { closeNotice, handlers };
 }

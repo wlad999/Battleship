@@ -3,14 +3,14 @@ import { transientNotice } from '@/online/onlineState';
 // The opponent lost the connection, came back, or left the room
 export function useOpponentPresence({ updateOnline, backToCpu, endReasonRef }) {
   const handlers = {
-    opponentDisconnected(_msg, current) {
-      updateOnline({
-        notice: `${current.opponentNick} lost connection. Waiting for them to come back…`,
-        noticeTransient: false,
-      });
+    opponentDisconnected() {
+      updateOnline({ opponentAway: true });
     },
     opponentReconnected(_msg, current) {
-      updateOnline(transientNotice(`${current.opponentNick} is back.`));
+      updateOnline({
+        opponentAway: false,
+        ...transientNotice(`${current.opponentNick} is back.`),
+      });
     },
     opponentLeft(msg, current) {
       if (endReasonRef.current === 'fled') {

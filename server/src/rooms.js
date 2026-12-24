@@ -105,6 +105,9 @@ function roomStateFor(room, player) {
     youWon: room.status === 'over' ? room.winner === player.id : null,
     timer: timerFor(room, player.id),
     score: scoreFor(room, player.id),
+    // who has already asked for a rematch
+    rematchAsked: room.rematch.has(player.id),
+    rematchOffered: Boolean(opponent && room.rematch.has(opponent.id)),
     opponentShips: iLost && opponentBoard ? fleetOf(opponentBoard) : null,
   };
 }

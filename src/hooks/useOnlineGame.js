@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { createCpuSetup, createRandomBoard } from '@/online/onlineBoard';
-import { initialOnline } from '@/online/onlineState';
+import { initialOnline, noticeToShow } from '@/online/onlineState';
 
 import { useInvite } from './online/useInvite';
 import { useNotice } from './online/useNotice';
@@ -73,18 +73,19 @@ export function useOnlineGame({ gameState, setGameState }) {
     onClose: (info) => handleCloseRef.current?.(info),
   });
 
-  // Leave the room. Without a connection the server still keeps us there:
-  // remember the room and leave it after the reconnect (see roomState)
+  // Leave the room and remember it: messages about it may still come, and
+  // without a connection the server keeps us there until the reconnect (see
+  // roomState)
   const leftRoomRef = useRef(null);
   const leaveRoom = useCallback(() => {
-    if (!send({ type: 'leave' }))
-      leftRoomRef.current = onlineRef.current.roomId;
+    leftRoomRef.current = onlineRef.current.roomId;
+    send({ type: 'leave' });
   }, [send]);
 
   const { attention, signal, clearSignal } = useSignal();
   const signalMatch = useCallback((title) => signal(title, 'sonar'), [signal]);
   useTurnSignal({ gameState, signal, clearSignal });
-  const { closeNotice } = useNotice({ online, updateOnline });
+  const notice = useNotice({ online, updateOnline });
   const profile = useProfile({ send });
   const invite = useInvite({
     send,
@@ -122,6 +123,7 @@ export function useOnlineGame({ gameState, setGameState }) {
     signalMatch,
     takeInvited: invite.takeInvited,
     resetBattle: battle.resetBattle,
+    leftRoomRef,
   });
   const presence = useOpponentPresence({
     updateOnline,
@@ -130,7 +132,7 @@ export function useOnlineGame({ gameState, setGameState }) {
   });
 
   // In this order when several parts handle the same message
-  const parts = [profile, battle, placement, invite, queue, presence];
+  const parts = [notice, profile, battle, placement, invite, queue, presence];
   useEffect(() => {
     handleMessageRef.current = (msg) => {
       const current = onlineRef.current;
@@ -138,16 +140,17 @@ export function useOnlineGame({ gameState, setGameState }) {
       parts.forEach((part) => part.handlers[msg.type]?.(msg, current));
     };
     handleCloseRef.current = ({ openedElsewhere }) => {
-      queue.resetQueue();
+      queue.resetQueue({ openedElsewhere });
       battle.resetShot();
       if (openedElsewhere) {
-        updateOnline({ notice: 'The game is open in another tab.' });
+        updateOnline({ otherTab: true });
       }
     };
   });
 
   return {
     ...online,
+    notice: noticeToShow(online),
     available,
     connected,
     offline,
@@ -169,6 +172,6 @@ export function useOnlineGame({ gameState, setGameState }) {
     leave: battle.leave,
     cancelInvite: invite.cancelInvite,
     copyLink: invite.copyLink,
-    closeNotice,
+    closeNotice: notice.closeNotice,
   };
 }
